@@ -1,2 +1,51 @@
-# betterlumban
-Planned community maintained transparency portal for Lumban, Laguna.
+# BetterLumban
+
+A volunteer-run community guide to services, offices and public records in Lumban, Laguna. **Not the official website of the Municipality of Lumban.**
+
+Built from the finished design in `design/` (see `design/HANDOFF.md`) with React, TypeScript, Vite and Tailwind. Search uses Fuse.js in the browser.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static site in dist/
+npm run preview    # serve dist/ locally
+```
+
+`dist/` is a plain static site. All data is bundled into it, so search and filters work with no server or API. `dist/404.html` is a copy of `index.html`, so links like `/services/31` load on static hosts such as GitHub Pages or Netlify.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Data (one JSON file per dataset; snapshot checked 2026-12-02, service guides and news 2026-12-03) | `data/*.json` |
+| Data types and derived lists (Charter sections, totals) | `src/lib/data.ts` |
+| Peso, date and phone formatting | `src/lib/format.ts` |
+| Scroll fade-in and smooth scrolling | `src/lib/motion.ts` |
+| Utility bar, header, footer | `src/components/Layout.tsx` |
+| Pages | `src/pages/*.tsx` (markup ported from `design/pages/*.dc.html`) |
+| Photos | `public/photos/` |
+| Design tokens | `src/index.css` (`@theme`) |
+
+To swap a photo, replace the file in `public/photos/` with one of the same name, and update its credit line in the page that shows it.
+
+To refresh the data, replace the files in `data/` with new ones in the same shape and rebuild.
+
+## Display rules followed
+
+- Missing values show **Not listed**; empty searches show **No matching records** with **Clear filters**.
+- Phone numbers and PSGC codes stay strings. Each phone number gets its own call link.
+- Peso amounts keep the precision they were supplied with and are always labelled (Approved budget, Contract cost, Award amount...).
+- Project status and progress carry their snapshot date, kept apart from the date BetterLumban last checked the source.
+- Actions with no data behind them (Open document, View barangay, View official) stay hidden.
+- DPWH and PhilGEPS are credited as the original publishers, and Love the Philippines (https://lovethephilippines.com/data) for its derived data under CC BY 4.0.
+
+## Still open
+
+- News: `news-updates.json` holds 62 municipal posts (checked 2026-12-03). Only 8 have plain-language headlines and summaries; the rest show the headline as posted. No photos were collected, so the lead card uses a colour band.
+- Service guides: `service-guides.json` covers 10 of the 139 Charter services. The others show the Charter listing and page link only.
+- Digest signup: hidden (`showDigest` in `src/pages/Home.tsx`) until an email provider is chosen.
+- Office-by-office contacts: not collected, so each service page shows the town hall line.
+- Footer content licence: `[LICENSE]`.
+- Filipino translation.
