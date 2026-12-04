@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* Design tokens from design/HANDOFF.md §2 */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-lake: #0B4FB3;
+  --color-deep-lake: #0B3F8F;
+  --color-night-river: #0A2A5E;
+  --color-mist: #EEF4FD;
+  --color-stitch: #8FB0E6;
+  --color-ink: #0F1B2D;
+  --color-slate: #4A5A70;
+  --color-body-strong: #2A3A50;
+  --color-line: #E3E9F2;
+  --color-line-strong: #DCE4EF;
+  --color-surface: #F6F8FB;
+  --color-on-dark: #DCE6F5;
+  --color-sun: #F5B700;
+}
+
+@layer base {
+  body { margin: 0; font-family: var(--font-sans); color: var(--color-ink); }
+  a { color: var(--color-lake); }
+  a:hover { color: var(--color-night-river); }
+  button { cursor: pointer; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--color-stitch); outline-offset: 2px;
+  }
+  [id] { scroll-margin-top: 96px; }
+}
+
+/* Shared behaviour classes from the mockups' <helmet> blocks */
+.card { transition: border-color 160ms ease, box-shadow 160ms ease; }
+.card:hover { border-color: #8FB0E6 !important; box-shadow: 0 6px 20px rgba(11,63,143,0.08); }
+.arrow { transition: transform 200ms ease; }
+.card:hover .arrow, .row:hover .arrow { transform: translateX(4px); }
+.phototype { color: #0B4FB3; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .phototype {
+    background-image: linear-gradient(rgba(11,63,143,0.5), rgba(10,42,94,0.62)), url(/photos/burda.jpg);
+    background-size: cover; background-position: 30% 40%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: pan 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes pan { from { background-position: 20% 35%; } to { background-position: 80% 65%; } }
+.tile { transition: transform 200ms ease; }
+.tile:hover { transform: translateY(-3px); }
+.ease { transition: flex-grow 700ms cubic-bezier(.2,.7,.2,1), opacity 500ms ease; }
+.kb { transition: opacity 900ms ease, transform 7000ms ease-out; }
+.rise { transition: opacity 800ms ease, transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.mapbtn:hover { background: #EEF4FD !important; }
+.maplibregl-ctrl-attrib { font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 11px; }
+.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 1100ms cubic-bezier(.2,.7,.2,1); }
+.reveal-slow { transition: opacity 1600ms ease, transform 1900ms cubic-bezier(.16,.84,.24,1); }
+.card.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 1100ms cubic-bezier(.2,.7,.2,1), border-color 160ms ease, box-shadow 160ms ease; }
+header nav a { transition: background-color 160ms ease, color 160ms ease; }
+header nav a:hover { background: #EEF4FD; color: #0B4FB3 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow, .card, .tile, .ease, .kb, .rise, .reveal, .reveal-slow, .card.reveal { transition: none !important; }
+  .phototype { animation: none !important; }
+}
