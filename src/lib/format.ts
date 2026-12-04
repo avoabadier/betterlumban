@@ -1,0 +1,54 @@
+/** Shown wherever a value readers expect is missing (brief: "Use Not listed"). */
+export const NOT_LISTED = 'Not listed'
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "2026-08-24" or "2024-02-01 00:00:00.0000000" -> "Aug 24, 2026". Unparseable text is returned as is. */
+export function fmtDate(s: string | null | undefined): string {
+  if (!s) return NOT_LISTED
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s)
+  if (!m) return s
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`
+}
+
+export const yearOf = (s: string | null | undefined) => (s ? s.slice(0, 4) : '')
+
+/**
+ * Peso amounts arrive as strings ("167223989.00", "170570312"). Keep the
+ * precision exactly as supplied: add separators, never round or pad.
+ */
+export function fmtPhp(s: string | null | undefined): string {
+  if (s == null || s === '') return NOT_LISTED
+  const [whole, frac] = s.split('.')
+  const sep = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return '₱' + sep + (frac !== undefined ? '.' + frac : '')
+}
+
+/** Short form for tight cards: ₱167.2M. Use only next to the full figure or where precision is not the point. */
+export function fmtPhpShort(s: string | null | undefined): string {
+  if (!s) return NOT_LISTED
+  const n = Number(s)
+  if (n >= 1e9) return '₱' + (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B'
+  if (n >= 1e6) return '₱' + (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M'
+  return fmtPhp(s)
+}
+
+/** Digits only, for tel: links. Phone numbers stay strings everywhere else. */
+export const telHref = (n: string) => 'tel:' + n.replace(/[^\d+]/g, '')
+
+/** "BELEN BAUTISTA RAGA" -> "Belen Bautista Raga"; keeps "JR." as "Jr." and initials. */
+export function nameCase(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/(^|[\s\-.(])([a-zñ])/g, (_m, p: string, c: string) => p + c.toUpperCase())
+    .replace(/\bIi\b/g, 'II')
+    .replace(/\bIii\b/g, 'III')
+}
+
+export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
+
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+/** "Resolution" before "RESOLUTION NO. 170" repeats itself; drop the type when the number already names it. */
+export const typeLabel = (type: string, number: string) =>
+  new RegExp(type, 'i').test(number) ? '' : type.charAt(0).toUpperCase() + type.slice(1)
