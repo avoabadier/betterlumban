@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BetterLumban services</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B4FB3}a:hover{color:#0A2A5E}
+.card{transition:border-color 160ms ease, box-shadow 160ms ease}
+.card:hover{border-color:#8FB0E6 !important;box-shadow:0 6px 20px rgba(11,63,143,0.08)}
+.arrow{transition:transform 200ms ease}
+.card:hover .arrow,.row:hover .arrow{transform:translateX(4px)}
+@media (prefers-reduced-motion: reduce){.arrow,.card{transition:none !important}}
+.reveal{transition:opacity 900ms cubic-bezier(.2,.7,.2,1), transform 1100ms cubic-bezier(.2,.7,.2,1)}
+.reveal-slow{transition:opacity 1600ms ease, transform 1900ms cubic-bezier(.16,.84,.24,1)}
+@media (prefers-reduced-motion: reduce){.reveal,.reveal-slow{transition:none !important}}
+header nav a{transition:background-color 160ms ease, color 160ms ease}
+header nav a:hover{background:#EEF4FD;color:#0B4FB3 !important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8FB0E6;outline-offset:2px}
+[id]{scroll-margin-top:96px}
+</style>
+</helmet>
+<div id="smooth-wrapper"><div id="smooth-content">
+<div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0F1B2D; background: #F6F8FB; width: 100%">
+
+<div style="background: #0A2A5E; color: #DCE6F5; font-size: 13px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between">
+<span>Volunteer-run community guide · Not an official website of the Municipality of Lumban</span>
+<div style="display: flex; gap: 16px; align-items: center">
+<a href="#" style="color: #FFFFFF; font-weight: 700; text-decoration: none">English</a>
+<a href="#" style="color: #DCE6F5; text-decoration: none">Filipino</a>
+</div>
+</div>
+</div>
+
+<header style="position: sticky; top: 0; z-index: 40; background: #FFFFFF; border-bottom: 1px solid #E3E9F2">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; justify-content: space-between">
+<a href="home.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #0F1B2D">
+<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5 H40 V25 C40 35 33 41 24 45 C15 41 8 35 8 25 Z" fill="#0B4FB3"></path><path d="M8 5 H40 V20.5 C34 16.4 14 16.4 8 20.5 Z" fill="#EEF4FD"></path><path d="M17.6 11.8 L13.5 11.4 M18.7 8.9 L15.2 6.6 M21.0 6.8 L19.0 3.1 M24.0 6.1 L24.0 1.9 M27.0 6.8 L29.0 3.1 M29.3 8.9 L32.8 6.6 M30.4 11.8 L34.5 11.4" stroke="#F5B700" stroke-width="1.6" stroke-linecap="round"></path><path d="M18.0 10.3 L15.9 9.6 M19.7 7.7 L18.2 6.1 M22.5 6.3 L21.9 4.2 M25.5 6.3 L26.1 4.2 M28.3 7.7 L29.8 6.1 M30.0 10.3 L32.1 9.6" stroke="#F5B700" stroke-width="1.1" stroke-linecap="round"></path><circle cx="24" cy="12.5" r="5" fill="#F5B700"></circle><path d="M8 19 C11 16.6 15 15.8 18 16.6 C21 15.4 26 15.8 28 17 C32 15.6 37 16.4 40 18.6 V21 H8 Z" fill="#8FB0E6"></path><path d="M8 20.5 C14 16.4 34 16.4 40 20.5 V23.2 C34 19.6 14 19.6 8 23.2 Z" fill="#0B3F8F"></path><path d="M23.2 18.7 C23.6 16.6 23.6 14.6 23.4 12.6 H24.6 C24.4 14.6 24.4 16.6 24.8 18.7 Z M23.6 15 L21.6 13.4 M24.4 14.6 L26.4 13" fill="#0A2A5E" stroke="#0A2A5E" stroke-width="0.7" stroke-linecap="round"></path><path d="M24 6.4 C26.4 6.4 27.8 7.8 27.9 9.4 C30 9.6 31 11.2 30.6 12.8 C30.2 14.4 28.6 15 27.2 14.6 C26.4 15.6 25.2 15.8 24 15.3 C22.8 15.8 21.6 15.6 20.8 14.6 C19.4 15 17.8 14.4 17.4 12.8 C17 11.2 18 9.6 20.1 9.4 C20.2 7.8 21.6 6.4 24 6.4 Z" fill="#0B4FB3"></path><path d="M27.9 9.4 C30 9.6 31 11.2 30.6 12.8 C30.2 14.4 28.6 15 27.2 14.6 C26.4 15.6 25.2 15.8 24 15.3 C25.6 14.6 27 12.6 27.9 9.4 Z" fill="#0B3F8F"></path><path d="M19.8 24.4 L24 26.2 L28.2 24.4 L32.4 26.8 L31 30.2 L29.4 29.5 V38 H18.6 V29.5 L17 30.2 L15.6 26.8 Z" fill="#FFFFFF"></path><path d="M29.4 29.5 V38 H26.6 C27.6 34.8 28 31.6 28.2 28.4 Z" fill="#0B3F8F" opacity="0.14"></path><path d="M22.4 25 L24 27 L25.6 25" stroke="#0B4FB3" stroke-width="0.9" fill="none"></path><path d="M24 28 V36.8" stroke="#0B4FB3" stroke-width="0.9" stroke-dasharray="1.2 1.1"></path><path d="M12.6 40 q2.9 -1.7 5.8 0 t5.8 0 t5.8 0 t5.8 0 M16.8 43 q2.4 -1.4 4.8 0 t4.8 0 t4.8 0" stroke="#FFFFFF" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"></path><path d="M8 5 H40 V25 C40 35 33 41 24 45 C15 41 8 35 8 25 Z" fill="none" stroke="#0A2A5E" stroke-width="2"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.15">
+<span style="font-weight: 800; font-size: 20px; letter-spacing: -0.01em">Better<span style="color: #0B4FB3">Lumban</span></span>
+<span style="font-size: 12px; color: #4A5A70">Lumban, Laguna · Embroidery Capital of the Philippines</span>
+</span>
+</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="services.dc.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 15px; color: #0B4FB3; background: #EEF4FD; text-decoration: none">Services</a>
+<a href="government.dc.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">Government</a>
+<a href="ordinances.dc.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">Ordinances</a>
+<a href="home.dc.html#emergency" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">Emergency</a>
+<a href="home.dc.html#glance" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">Statistics</a>
+<a href="transparency.dc.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">Transparency</a>
+<a href="about.dc.html" style="padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; color: #0F1B2D; text-decoration: none">About</a>
+</nav>
+</div>
+</header>
+
+<!-- Title band -->
+<section style="position: relative; overflow: hidden; background: #0B3F8F; color: #FFFFFF">
+<img src="../assets/photos/burda.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,40,96,0.94) 0%, rgba(8,40,96,0.82) 45%, rgba(8,40,96,0.5) 100%)"></div>
+<span style="position: absolute; right: 24px; bottom: 12px; font-size: 11px; color: rgba(255,255,255,0.8)">Photo: Valenzuela400, CC BY-SA 4.0, via Wikimedia Commons</span>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 40px 24px 48px; display: flex; flex-direction: column; gap: 16px">
+<nav class="reveal" aria-label="Breadcrumb" data-rv="h0" style="opacity: {{rv.h0.o}}; transform: translateY({{rv.h0.y}}px); transition-delay: 0ms; font-size: 14px; color: #DCE6F5"><a href="home.dc.html" style="color: #FFFFFF">Home</a> <span aria-hidden="true">/</span> Services</nav>
+<h1 class="reveal" data-rv="h1" style="opacity: {{rv.h1.o}}; transform: translateY({{rv.h1.y}}px); transition-delay: 0ms; margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.02em">Services</h1>
+<p class="reveal" data-rv="h2" style="opacity: {{rv.h2.o}}; transform: translateY({{rv.h2.y}}px); transition-delay: 0ms; margin: 0; font-size: 18px; line-height: 1.55; color: #DCE6F5; max-width: 680px">Every service in the Lumban Citizen's Charter, with the office in charge and the page to read. Fees, requirements and processing times are in the Charter itself.</p>
+<div class="reveal" role="search" data-rv="h3" style="opacity: {{rv.h3.o}}; transform: translateY({{rv.h3.y}}px); transition-delay: 0ms; display: flex; flex-wrap: wrap; gap: 8px; background: #FFFFFF; padding: 8px; border-radius: 14px; max-width: 780px">
+<label for="servicesSearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search services</label>
+<div style="flex: 1 1 280px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #4A5A70">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="servicesSearch" type="search" value="{{q}}" onChange="{{setQ}}" placeholder="Search services" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 16px; color: #0F1B2D; padding: 12px 0; background: transparent">
+</div>
+<label for="officeFilter" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Filter by office</label>
+<select id="officeFilter" value="{{office}}" onChange="{{setOffice}}" style="flex: 0 1 260px; min-height: 48px; border: 1px solid #DCE4EF; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; color: #0F1B2D; background: #F6F8FB; cursor: pointer">
+<option value="">All offices</option>
+<sc-for list="{{officeOptions}}" as="o" hint-placeholder-count="8"><option value="{{o}}">{{o}}</option></sc-for>
+</select>
+</div>
+</div>
+</section>
+
+<!-- Body -->
+<div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 72px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+<aside style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 20px">
+<div class="reveal" data-rv="b0" style="opacity: {{rv.b0.o}}; transform: translateY({{rv.b0.y}}px); transition-delay: 0ms; background: #FFFFFF; border: 1px solid #E3E9F2; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0B4FB3; padding-bottom: 4px">Source document</span>
+<span style="font-size: 17px; font-weight: 700; line-height: 1.35">{{charter.title}}</span>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5A70">{{charter.contact}}</span>
+<a href="{{charter.pdf}}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #0B4FB3; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; margin-top: 6px">Open full Charter</a>
+</div>
+<nav class="reveal" aria-label="Charter sections" data-rv="b1" style="opacity: {{rv.b1.o}}; transform: translateY({{rv.b1.y}}px); transition-delay: 120ms; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 700; color: #4A5A70; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 12px 8px">Charter sections</span>
+<sc-for list="{{sectionsNav}}" as="g" hint-placeholder-count="8">
+<a class="card" href="#{{g.id}}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; text-decoration: none; color: #0F1B2D; font-weight: 600; font-size: 15px; background: #FFFFFF; border: 1px solid #E3E9F2; min-height: 44px; box-sizing: border-box"><span>{{g.num}}. {{g.name}}</span><span style="font-size: 13px; font-weight: 700; color: #0B4FB3; background: #EEF4FD; border-radius: 999px; padding: 2px 10px">{{g.count}}</span></a>
+</sc-for>
+</nav>
+</aside>
+
+<div class="reveal" data-rv="b2" style="opacity: {{rv.b2.o}}; transform: translateY({{rv.b2.y}}px); transition-delay: 120ms; flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 40px">
+<span aria-live="polite" style="font-size: 15px; color: #4A5A70">{{resultText}}</span>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clear}}" style="font: inherit; font-size: 14px; font-weight: 700; color: #0B4FB3; background: transparent; border: 0; cursor: pointer; min-height: 40px; padding: 0 4px">Clear filters</button></sc-if>
+</div>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 2px dashed #C9D6EA; border-radius: 16px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span style="font-size: 20px; font-weight: 700">No matching records</span>
+<span style="font-size: 15px; color: #4A5A70; max-width: 420px">Try a shorter word, or look through the full Charter.</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center"><button type="button" onClick="{{clear}}" style="font: inherit; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: #0B4FB3; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; border: 0; cursor: pointer">Clear filters</button><a href="{{charter.pdf}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D6EA; background: #FFFFFF; color: #0B4FB3; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; min-height: 44px">Open full Charter</a></div>
+</div>
+</sc-if>
+
+<sc-for list="{{sections}}" as="g" hint-placeholder-count="4">
+<section id="{{g.id}}" style="background: #FFFFFF; border: 1px solid #E3E9F2; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0B4FB3">Charter section {{g.num}}</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{g.name}}</h2>
+</div>
+<sc-for list="{{g.items}}" as="s" hint-placeholder-count="3">
+<div class="row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 16px 4px; border-bottom: 1px solid #EEF2F7">
+<span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">
+<a href="service-guide.dc.html" style="font-size: 16px; font-weight: 600; color: #0F1B2D; text-decoration: none">{{s.title}}</a>
+<span style="font-size: 13px; color: #4A5A70">{{s.meta}}</span>
+</span>
+<a href="{{s.pageUrl}}" aria-label="Open Charter page {{s.page}} for {{s.title}}" style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #C9D6EA; background: #FFFFFF; color: #0B4FB3; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap">Open Charter page <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+</div>
+</sc-for>
+</section>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #4A5A70">Sample entries for layout. Real titles, offices, sections and pages come from the Charter service index.</p>
+</div>
+</div>
+
+<footer style="background: #0A2A5E; color: #DCE6F5">
+<svg aria-hidden="true" viewBox="0 0 1200 24" preserveAspectRatio="none" width="100%" height="24" style="display: block; background: #F6F8FB"><path d="M0 24 V12 C 100 0 200 0 300 12 S 500 24 600 12 S 800 0 900 12 S 1100 24 1200 12 V24 Z" fill="#0A2A5E"></path></svg>
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 28px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-weight: 800; font-size: 19px; color: #FFFFFF">Better<span style="font-weight: 500">Lumban</span></span>
+<p style="margin: 0; font-size: 13px; line-height: 1.7">A volunteer, community-run guide. Not an official website of the Municipal Government of Lumban. If anything here differs from the town hall, follow the town hall.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<span style="font-weight: 700; color: #FFFFFF">Explore</span>
+<a href="services.dc.html" style="color: #DCE6F5; text-decoration: none">Services</a>
+<a href="government.dc.html" style="color: #DCE6F5; text-decoration: none">Government</a>
+<a href="ordinances.dc.html" style="color: #DCE6F5; text-decoration: none">Ordinances</a>
+<a href="home.dc.html#glance" style="color: #DCE6F5; text-decoration: none">Statistics</a>
+<a href="transparency.dc.html" style="color: #DCE6F5; text-decoration: none">Transparency</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<span style="font-weight: 700; color: #FFFFFF">Official sources</span>
+<a href="https://lumbanlaguna.com" style="color: #DCE6F5; text-decoration: none">Sangguniang Bayan of Lumban</a>
+<a href="https://www.facebook.com/LumbanLagunaOfficial" style="color: #DCE6F5; text-decoration: none">LGU Lumban on Facebook</a>
+<a href="https://www.gov.ph" style="color: #DCE6F5; text-decoration: none">GOV.PH</a>
+<a href="https://data.gov.ph" style="color: #DCE6F5; text-decoration: none">Open Data Philippines</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<span style="font-weight: 700; color: #FFFFFF">Community</span>
+<a href="about.dc.html" style="color: #DCE6F5; text-decoration: none">About BetterLumban</a>
+<a href="#" style="color: #DCE6F5; text-decoration: none">Report a correction</a>
+<a href="#" style="color: #DCE6F5; text-decoration: none">Contribute on GitHub</a>
+<a href="https://lgu.bettergov.ph" style="color: #DCE6F5; text-decoration: none">BetterLGU Directory</a>
+<a href="https://bettergov.ph" style="color: #DCE6F5; text-decoration: none">BetterGov.ph</a>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 20px; border-top: 1px dashed rgba(220,230,245,0.35); font-size: 12px">
+<span style="font-weight: 700; color: #FFFFFF">Cost to the people of Lumban: ₱0</span>
+<span>Open source · Content [LICENSE] · Photos via Wikimedia Commons · Accessibility · Privacy</span>
+</div>
+</div>
+</footer>
+
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2000},"smooth":{"editor":"range","default":1.2,"min":0,"max":3,"step":0.1,"unit":"s","section":"Scrolling"}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '', office: '' };
+  }
+  componentDidMount() { this.startSmooth(); this.watchReveals(); }
+  componentWillUnmount() { this.stopSmooth(); this.unwatchReveals(); }
+  watchReveals() {
+    var self = this;
+    var LOAD = [];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) { this.setState({ rvAll: true }); return; }
+    this.rvTimer = setTimeout(function () { var on = Object.assign({}, self.state.rvOn || {}); LOAD.forEach(function (k) { on[k] = true; }); self.setState({ rvOn: on }); }, 300);
+    this.rvio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        self.rvio.unobserve(en.target);
+        var on = Object.assign({}, self.state.rvOn || {}); on[en.target.getAttribute('data-rv')] = true;
+        self.setState({ rvOn: on });
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rv]'), function (el) {
+      if (LOAD.indexOf(el.getAttribute('data-rv')) < 0) self.rvio.observe(el);
+    });
+  }
+  unwatchReveals() {
+    if (this.rvio) this.rvio.disconnect();
+    clearTimeout(this.rvTimer);
+  }
+  rvVals() {
+    var on = this.state.rvOn || {}, all = this.state.rvAll, rv = {};
+    ['h0', 'h1', 'h2', 'h3', 'b0', 'b1', 'b2'].forEach(function (k) {
+      var shown = all || !!on[k];
+      rv[k] = { o: shown ? 1 : 0, y: shown ? 0 : 28 };
+    });
+    return rv;
+  }
+  startSmooth() {
+    var self = this;
+    var amount = this.props.smooth ?? 1.2;
+    if (!amount || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    function load(src) {
+      return new Promise(function (res, rej) {
+        var ex = document.querySelector('script[src="' + src + '"]');
+        if (ex) { if (ex.dataset.loaded) res(); else ex.addEventListener('load', res); return; }
+        var s = document.createElement('script');
+        s.src = src; s.onload = function () { s.dataset.loaded = '1'; res(); }; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+    var base = 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/';
+    load(base + 'gsap.min.js')
+      .then(function () { return load(base + 'ScrollTrigger.min.js'); })
+      .then(function () { return load(base + 'ScrollSmoother.min.js'); })
+      .then(function () {
+        if (self.unmounted || !window.ScrollSmoother || window.ScrollSmoother.get()) return;
+        window.gsap.registerPlugin(window.ScrollTrigger, window.ScrollSmoother);
+        self.smoother = window.ScrollSmoother.create({ wrapper: '#smooth-wrapper', content: '#smooth-content', smooth: amount, effects: true, smoothTouch: 0.1 });
+        var hdr = document.querySelector('header');
+        if (hdr && window.ScrollTrigger) self.headerPin = window.ScrollTrigger.create({ trigger: hdr, start: 'top top', endTrigger: '#smooth-content', end: 'bottom top', pin: true, pinSpacing: false });
+        self.onAnchor = function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="#"]');
+          if (!a || a.getAttribute('href').length < 2) return;
+          var target = null;
+          try { target = document.querySelector(a.getAttribute('href')); } catch (err) { return; }
+          if (!target) return;
+          e.preventDefault();
+          self.smoother.scrollTo(target, true, 'top 96px');
+        };
+        document.addEventListener('click', self.onAnchor);
+      })
+      .catch(function () {});
+  }
+  stopSmooth() {
+    this.unmounted = true;
+    if (this.onAnchor) document.removeEventListener('click', this.onAnchor);
+    if (this.headerPin) { this.headerPin.kill(); this.headerPin = null; }
+    if (this.smoother) { this.smoother.kill(); this.smoother = null; }
+  }
+  renderVals() {
+    var self = this;
+    var q = (this.state.q || '').trim().toLowerCase();
+    var office = this.state.office || '';
+    var pdf = 'citizens-charter-2026.pdf';
+    var data = [
+      ['mayor', 'Office of the Municipal Mayor', [["Mayor's certification", 'Office of the Mayor', 9], ['Mayor\'s clearance', 'Office of the Mayor', 11], ['Request for assistance', null, 14]]],
+      ['treasurer', 'Municipal Treasurer', [['Community tax certificate (cedula)', 'Municipal Treasurer', 21], ['Real property tax payment', 'Municipal Treasurer', 24], ['Payment of business taxes', 'Municipal Treasurer', 27]]],
+      ['civil-registry', 'Municipal Civil Registrar', [['Copy of a birth certificate', 'Municipal Civil Registrar', 40], ['Marriage license', 'Municipal Civil Registrar', 45], ['Registration of death', 'Municipal Civil Registrar', 50]]],
+      ['bplo', 'Business Permits and Licensing', [['New business permit', 'Business Permits and Licensing Office', 57], ['Business permit renewal', 'Business Permits and Licensing Office', 60]]],
+      ['health', 'Municipal Health Office', [['Medical consultation', 'Municipal Health Office', 66], ['Anti-rabies vaccination', 'Animal Bite Treatment Center', 70], ['Medical certificate', 'Municipal Health Office', 74]]],
+      ['mswdo', 'Social Welfare and Development', [['Assistance to Individuals in Crisis (AICS)', 'MSWDO', 80], ['Senior citizen ID', 'OSCA', 84], ['PWD ID', 'MSWDO', 87]]],
+      ['engineering', 'Municipal Engineering', [['Building permit', 'Municipal Engineering Office', 92], ['Occupancy permit', 'Municipal Engineering Office', 95]]]
+    ];
+    var offices = [];
+    data.forEach(function (g) { g[2].forEach(function (it) { if (it[1] && offices.indexOf(it[1]) < 0) offices.push(it[1]); }); });
+    offices.sort();
+    var total = 0;
+    var sections = data.map(function (g, i) {
+      var items = g[2].filter(function (it) {
+        if (office && it[1] !== office) return false;
+        if (q && (it[0] + ' ' + (it[1] || '')).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      }).map(function (it) {
+        return { title: it[0], page: it[2], pageUrl: pdf + '#page=' + it[2], meta: (it[1] ? it[1] + ' · ' : '') + 'Page ' + it[2] };
+      });
+      total += items.length;
+      return { id: g[0], num: i + 1, name: g[1], items: items };
+    }).filter(function (g) { return g.items.length > 0; });
+    return {
+      rv: this.rvVals(),
+      q: this.state.q || '',
+      office: office,
+      officeOptions: offices,
+      setQ: function (e) { self.setState({ q: e.target.value }); },
+      setOffice: function (e) { self.setState({ office: e.target.value }); },
+      clear: function () { self.setState({ q: '', office: '' }); },
+      filtered: !!(q || office),
+      empty: total === 0,
+      resultText: total === 1 ? '1 service' : total + ' services',
+      sections: sections,
+      sectionsNav: data.map(function (g, i) { return { id: g[0], num: i + 1, name: g[1], count: g[2].length }; }),
+      charter: { title: "Lumban Citizen's Charter 2026, 1st Edition", contact: '[CONTACT TEXT from the Charter listing]', pdf: pdf }
+    };
+  }
+}
+</script>
+</body>
+</html>
