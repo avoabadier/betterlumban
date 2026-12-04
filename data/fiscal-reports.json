@@ -1,0 +1,50 @@
+[
+  {
+    "fiscal_year": 2024,
+    "label": "Annual regular income",
+    "amount_php": "170570312",
+    "reported_precision_php": 1,
+    "original_publication": "Annual Regular Income and Dependencies",
+    "source_publisher": "BLGF, as reported by TalaanPH",
+    "verification": "secondary source. BLGF workbook could not be downloaded.",
+    "official_catalog_url": "https://data.bettergov.ph/datasets/9",
+    "source_url": "https://talaanph.org/places/laguna/lumban/#what-this-town-runs-on",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "label": "National Tax Allotment",
+    "amount_php": "134182470",
+    "reported_precision_php": 1,
+    "original_publication": "Annual Regular Income and Dependencies",
+    "source_publisher": "BLGF, as reported by TalaanPH",
+    "verification": "secondary source. BLGF workbook could not be downloaded.",
+    "official_catalog_url": "https://data.bettergov.ph/datasets/9",
+    "source_url": "https://talaanph.org/places/laguna/lumban/#what-this-town-runs-on",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "label": "Locally sourced revenue",
+    "amount_php": "34300000",
+    "reported_precision_php": 100000,
+    "original_publication": "Statement of Receipts and Expenditures",
+    "source_publisher": "BLGF, as reported by TalaanPH",
+    "verification": "secondary source. BLGF workbook could not be downloaded.",
+    "official_catalog_url": "https://data.bettergov.ph/datasets/9",
+    "source_url": "https://talaanph.org/places/laguna/lumban/#what-this-town-runs-on",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "label": "Total operating expenditure",
+    "amount_php": "169200000",
+    "reported_precision_php": 100000,
+    "original_publication": "Statement of Receipts and Expenditures",
+    "source_publisher": "BLGF, as reported by TalaanPH",
+    "verification": "secondary source. BLGF workbook could not be downloaded.",
+    "official_catalog_url": "https://data.bettergov.ph/datasets/9",
+    "source_url": "https://talaanph.org/places/laguna/lumban/#what-this-town-runs-on",
+    "checked_on": "2026-12-02"
+  }
+]

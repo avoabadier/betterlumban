@@ -1,0 +1,526 @@
+[
+  {
+    "charter_index_number": 11,
+    "slug": "community-tax-certificate",
+    "title": "Get an individual Community Tax Certificate (cedula)",
+    "category": "Taxes and payments",
+    "office": "Office of the Municipal Treasurer",
+    "eligibility": "Individual taxpayers. This guide covers the individual application.",
+    "requirements": [
+      {
+        "item": "Valid ID",
+        "where_to_get": "Applicant"
+      },
+      {
+        "item": "Completed client information slip",
+        "where_to_get": "Municipal Treasurer"
+      }
+    ],
+    "fees": {
+      "kind": "assessed",
+      "label": "The Charter lists ₱5 plus ₱1 for each ₱1,000 of annual income, with a cap of ₱5,000 on the income-based amount. The Treasurer assesses the amount due."
+    },
+    "processing_time": {
+      "minutes_as_listed": 5
+    },
+    "steps": [
+      "Present your ID and client information at a Municipal Treasurer transaction window.",
+      "Pay the amount computed by the collection officer and collect your certificate."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      33
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=33",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 15,
+    "slug": "real-property-tax-clearance",
+    "title": "Get a real property tax clearance",
+    "category": "Taxes and payments",
+    "office": "Office of the Municipal Treasurer",
+    "eligibility": "Individuals or businesses with property in Lumban whose property tax is fully paid.",
+    "requirements": [
+      {
+        "item": "Current-year official receipt showing full payment",
+        "where_to_get": "Taxpayer’s copy"
+      },
+      {
+        "item": "Tax Order of Payment",
+        "where_to_get": "Real Property Tax section at the Municipal Treasurer"
+      }
+    ],
+    "fees": {
+      "kind": "fixed",
+      "label": "₱100 per clearance plus ₱30 documentary stamp tax.",
+      "amount_php": "130.00",
+      "components": [
+        {
+          "label": "Tax clearance",
+          "amount_php": "100.00"
+        },
+        {
+          "label": "Documentary stamp tax",
+          "amount_php": "30.00"
+        }
+      ]
+    },
+    "processing_time": {
+      "minutes_as_listed": 10
+    },
+    "steps": [
+      "Present your latest paid property tax receipt to the Real Property Tax section and get the Tax Order of Payment.",
+      "Pay the assessment at a transaction window.",
+      "Present the official receipt to the Real Property Tax section, sign the record book as directed, and collect the clearance."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      37,
+      38
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=37",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 23,
+    "slug": "marriage-license",
+    "title": "Apply for a marriage license",
+    "category": "Civil registry",
+    "office": "Local Civil Registrar’s Office",
+    "eligibility": "Couples applying where at least one partner resides. Both applicants file separate sworn applications as described in the Charter.",
+    "requirements": [
+      {
+        "item": "PSA or local copy of the birth certificate"
+      },
+      {
+        "item": "Certificate of No Marriage (CENOMAR)"
+      },
+      {
+        "item": "Premarital counseling certificate, one copy"
+      },
+      {
+        "item": "Community Tax Certificate",
+        "where_to_get": "Municipal Treasurer"
+      },
+      {
+        "item": "Proof of residency",
+        "where_to_get": "Applicant’s barangay"
+      },
+      {
+        "item": "2×2 photos"
+      },
+      {
+        "item": "Parental consent, two copies",
+        "where_to_get": "Local Civil Registrar",
+        "when": "Applicants aged 18 to 20, as listed in the Charter"
+      },
+      {
+        "item": "Parental advice, two copies",
+        "where_to_get": "Local Civil Registrar",
+        "when": "Applicants aged 21 to 24, as listed in the Charter"
+      },
+      {
+        "item": "Certificate of Legal Capacity",
+        "where_to_get": "Applicant’s embassy or consulate",
+        "when": "Foreign applicant"
+      },
+      {
+        "item": "Notarized cohabitation affidavit, four copies",
+        "where_to_get": "Notary public",
+        "when": "If the Civil Registrar directs you to use the separately listed cohabitation process"
+      }
+    ],
+    "fees": {
+      "kind": "listed_components",
+      "label": "₱648 application fee. The Charter also lists a ₱500 solemnization fee and prints ₱1,148 as a combined total. Confirm what applies to your application.",
+      "components": [
+        {
+          "label": "Application fee",
+          "amount_php": "648.00"
+        },
+        {
+          "label": "Solemnization fee",
+          "amount_php": "500.00"
+        }
+      ]
+    },
+    "processing_time": {
+      "minutes_as_listed": 85,
+      "note": "The Charter also lists a 10-day posting period. The Civil Registrar gives the release date."
+    },
+    "steps": [
+      "Visit the Local Civil Registrar for the checklist, forms, and briefing.",
+      "Both partners submit the documents and complete their applications.",
+      "Pay the assessed fees at the Municipal Treasurer and follow the instructions for premarital counseling.",
+      "Return to the Civil Registrar with the receipt and documents for posting. Collect the license on the release date the office gives you."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      50,
+      51,
+      52
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=50",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 25,
+    "slug": "certified-civil-registry-copy",
+    "title": "Get a certified birth, marriage, or death record copy",
+    "category": "Civil registry",
+    "office": "Local Civil Registrar’s Office",
+    "eligibility": "Document owners or relatives requesting records of events registered in Lumban, as described in the Charter.",
+    "requirements": [
+      {
+        "item": "Original ID and a photocopy"
+      },
+      {
+        "item": "Letter of authorization, one copy",
+        "where_to_get": "Document owner",
+        "when": "When requesting on someone’s behalf"
+      }
+    ],
+    "fees": {
+      "kind": "fixed",
+      "label": "₱50 as listed in the Charter.",
+      "amount_php": "50.00"
+    },
+    "processing_time": {
+      "minutes_as_listed": 18,
+      "note": "The office checks whether the requested record is available."
+    },
+    "steps": [
+      "Submit a request form to the receiving clerk or researcher.",
+      "Wait for the office to find the record and issue an order of payment.",
+      "Pay at the Municipal Treasurer and bring the official receipt back to the Civil Registrar.",
+      "Collect the signed certified copy."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      54,
+      55
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=54",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 31,
+    "slug": "renew-business-permit",
+    "title": "Renew a business permit",
+    "category": "Business permits",
+    "office": "Business Permit and Licensing Office",
+    "eligibility": "Eligible businesses renewing a permit in Lumban. The Charter lists applicants aged 18 and older, corporations, and cooperatives.",
+    "requirements": [
+      {
+        "item": "Completed unified application with gross income, one original",
+        "where_to_get": "Business Permit and Licensing Office"
+      },
+      {
+        "item": "Barangay clearance, one photocopy"
+      },
+      {
+        "item": "Community Tax Certificate"
+      },
+      {
+        "item": "Annual inspection certificate, one photocopy",
+        "where_to_get": "Municipal Engineering Office"
+      },
+      {
+        "item": "Sanitary or health certificate, one original",
+        "where_to_get": "Municipal Health Office"
+      },
+      {
+        "item": "Fire Safety Inspection Certificate, one photocopy",
+        "where_to_get": "Bureau of Fire Protection"
+      },
+      {
+        "item": "Declaration of gross sales",
+        "where_to_get": "Business owner"
+      },
+      {
+        "item": "Proof of real property tax payment (amilyar) or a lease contract"
+      }
+    ],
+    "fees": {
+      "kind": "assessed",
+      "label": "The office assesses business tax and applicable permit and inspection fees under Lumban’s revenue code."
+    },
+    "processing_time": {
+      "minutes_as_listed": 25,
+      "note": "Release depends on the mayor’s availability to sign, as noted in the Charter."
+    },
+    "steps": [
+      "Submit the completed form and requirements to the Business Permit and Licensing Office for assessment.",
+      "Pay the assessed amount at the Municipal Treasurer and keep the official receipt.",
+      "Collect the approved permit and business plate as directed by the licensing office."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      65,
+      66,
+      67
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=65",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 32,
+    "slug": "new-business-permit",
+    "title": "Apply for a new business permit",
+    "category": "Business permits",
+    "office": "Business Permit and Licensing Office",
+    "eligibility": "Eligible businesses applying for a new permit in Lumban. The Charter lists applicants aged 18 and older, corporations, and cooperatives.",
+    "requirements": [
+      {
+        "item": "Completed unified application with capitalization, one original",
+        "where_to_get": "Business Permit and Licensing Office"
+      },
+      {
+        "item": "Barangay clearance, one photocopy"
+      },
+      {
+        "item": "Community Tax Certificate",
+        "where_to_get": "Municipal Treasurer"
+      },
+      {
+        "item": "One photocopy of business registration from SEC, DTI, or CDA, as applicable"
+      },
+      {
+        "item": "Building or occupational permit, one photocopy",
+        "where_to_get": "Municipal Engineering Office"
+      },
+      {
+        "item": "Sanitary or health certificate, one original",
+        "where_to_get": "Municipal Health Office"
+      },
+      {
+        "item": "Recent 2×2 photo",
+        "where_to_get": "Applicant"
+      },
+      {
+        "item": "Proof of the right to use the location, such as proof of ownership, tax declaration, or a lease",
+        "where_to_get": "Property owner or lessor"
+      },
+      {
+        "item": "Fire Safety Inspection Certificate, one photocopy",
+        "where_to_get": "Bureau of Fire Protection"
+      }
+    ],
+    "fees": {
+      "kind": "assessed",
+      "label": "The office assesses the permit and applicable charges under Lumban’s revenue code."
+    },
+    "processing_time": {
+      "minutes_as_listed": 30,
+      "note": "Release depends on the mayor’s availability to sign, as noted in the Charter."
+    },
+    "steps": [
+      "Submit the completed form and requirements to the Business Permit and Licensing Office for assessment.",
+      "Pay the assessed amount at the Municipal Treasurer and keep the official receipt.",
+      "Collect the approved permit and business plate as directed by the licensing office."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      68,
+      69,
+      70
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=68",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 33,
+    "slug": "certificate-of-indigency",
+    "title": "Get a certificate of indigency",
+    "category": "Social services",
+    "office": "Municipal Social Welfare and Development Office",
+    "eligibility": "Indigent residents of Lumban requesting a municipal certificate for assistance.",
+    "requirements": [
+      {
+        "item": "Barangay certificate of indigency with the family-income information requested by the Charter",
+        "where_to_get": "Barangay hall"
+      },
+      {
+        "item": "Certificate of no property",
+        "where_to_get": "Municipal Assessor"
+      }
+    ],
+    "fees": {
+      "kind": "free",
+      "label": "No fee listed for the service steps.",
+      "amount_php": "0.00"
+    },
+    "processing_time": {
+      "minutes_as_listed": 7
+    },
+    "steps": [
+      "Go in person to the Municipal Social Welfare and Development Office and request a certificate.",
+      "Complete the interview and submit the two supporting documents.",
+      "Collect the certificate after staff review."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      72
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=72",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 34,
+    "slug": "pwd-id",
+    "title": "Apply for a PWD ID and purchase booklet",
+    "category": "Social services",
+    "office": "Municipal Social Welfare and Development Office",
+    "eligibility": "Persons with disabilities seeking a municipal ID and purchase booklet. Confirm eligibility with the office because the Charter’s eligibility row is narrower than its description.",
+    "requirements": [
+      {
+        "item": "Birth certificate",
+        "where_to_get": "Municipal Registrar"
+      },
+      {
+        "item": "Medical certificate issued by the specialist handling the disability",
+        "where_to_get": "Treating specialist"
+      },
+      {
+        "item": "Two 1×1 photos"
+      },
+      {
+        "item": "Completed PWD application form",
+        "where_to_get": "Municipal Social Welfare and Development Office"
+      }
+    ],
+    "fees": {
+      "kind": "not_fully_listed",
+      "label": "The Charter lists no fee for application, review, or the Health Office step. The fee cell for release is blank."
+    },
+    "processing_time": {
+      "minutes_as_listed": 14
+    },
+    "steps": [
+      "Apply in person with the Municipal Social Welfare and Development Office and submit the documents.",
+      "Take the completed form to the Municipal Health Office or Rural Health Unit for review and signature as directed.",
+      "Return the signed form and collect the ID and booklet when released."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      72,
+      73
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=72",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 35,
+    "slug": "senior-citizen-id",
+    "title": "Apply for a senior citizen ID",
+    "category": "Social services",
+    "office": "Municipal Social Welfare and Development Office / Office for Senior Citizens Affairs",
+    "eligibility": "Lumban residents aged 60 and older according to the service description. Confirm eligibility with the office because the Charter’s eligibility row is narrower than its description.",
+    "requirements": [
+      {
+        "item": "Barangay proof of residency showing age and complete address",
+        "where_to_get": "Barangay hall"
+      },
+      {
+        "item": "One 1×1 photo"
+      },
+      {
+        "item": "Completed application form",
+        "where_to_get": "Social Welfare Office or Office for Senior Citizens Affairs"
+      }
+    ],
+    "fees": {
+      "kind": "free",
+      "label": "No fee listed for the service steps.",
+      "amount_php": "0.00"
+    },
+    "processing_time": {
+      "minutes_as_listed": 11
+    },
+    "steps": [
+      "Apply in person at the Municipal Social Welfare and Development Office or Office for Senior Citizens Affairs.",
+      "Complete the interview and present the requirements.",
+      "Collect your senior citizen ID after staff review."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      73,
+      74
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=73",
+    "checked_on": "2026-12-03"
+  },
+  {
+    "charter_index_number": 48,
+    "slug": "building-permit",
+    "title": "Apply for a building permit",
+    "category": "Building and property",
+    "office": "Office of the Municipal Engineer",
+    "eligibility": "Applicants planning construction, major repairs, renovation, alteration, or conversion of a structure.",
+    "requirements": [
+      {
+        "item": "Transfer Certificate of Title",
+        "where_to_get": "Registry of Deeds"
+      },
+      {
+        "item": "Notarized Deed of Absolute Sale",
+        "where_to_get": "Applicant",
+        "when": "When the title has yet to be transferred to the new owner"
+      },
+      {
+        "item": "Tax declaration",
+        "where_to_get": "Municipal Assessor"
+      },
+      {
+        "item": "Tax clearance",
+        "where_to_get": "Municipal Treasurer"
+      },
+      {
+        "item": "Notarized written consent of the lot owner",
+        "where_to_get": "Applicant"
+      },
+      {
+        "item": "Lot, architectural, structural, electrical, sanitary, mechanical, fire protection, and signage plans as listed",
+        "where_to_get": "Relevant design professionals"
+      },
+      {
+        "item": "Bill of materials, specifications, and structural computations",
+        "where_to_get": "Civil engineer"
+      },
+      {
+        "item": "Approved locational clearance",
+        "where_to_get": "Municipal Planning and Development Office"
+      },
+      {
+        "item": "Fire Safety Evaluation Clearance",
+        "where_to_get": "Bureau of Fire Protection"
+      },
+      {
+        "item": "Professional tax receipts and PRC IDs of signing professionals",
+        "where_to_get": "Engineer or architect"
+      }
+    ],
+    "fees": {
+      "kind": "assessed",
+      "label": "The Engineering Office issues an order of payment after assessing the application. Pay the assessed amount at the Municipal Treasurer."
+    },
+    "processing_time": {
+      "minutes_as_listed": 31,
+      "note": "The Charter prints 31 minutes as its total. Its eight listed steps add up to 35 minutes. Confirm timing with the Engineering Office."
+    },
+    "steps": [
+      "Get the application forms from the Office of the Municipal Engineer.",
+      "Submit the completed forms, plans, and supporting papers for review.",
+      "Once the office issues an order of payment, pay the fees at the Municipal Treasurer.",
+      "Wait for the Engineering Office to process and approve the permit, then collect it as directed."
+    ],
+    "source_edition": "2026 1st Edition",
+    "source_pages": [
+      109,
+      110
+    ],
+    "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=109",
+    "checked_on": "2026-12-03"
+  }
+]

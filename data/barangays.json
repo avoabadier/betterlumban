@@ -1,0 +1,146 @@
+[
+  {
+    "name": "Bagong Silang",
+    "psgc": "0403413001",
+    "urban_rural": "Rural",
+    "population": 3027,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Balimbingan",
+    "psgc": "0403413002",
+    "urban_rural": "Rural",
+    "population": 1030,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Balubad",
+    "psgc": "0403413003",
+    "urban_rural": "Rural",
+    "population": 2332,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Caliraya",
+    "psgc": "0403413004",
+    "urban_rural": "Rural",
+    "population": 1190,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Concepcion",
+    "psgc": "0403413005",
+    "urban_rural": "Rural",
+    "population": 4516,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Lewin",
+    "psgc": "0403413006",
+    "urban_rural": "Urban",
+    "population": 2394,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Maracta",
+    "psgc": "0403413007",
+    "urban_rural": "Rural",
+    "population": 1076,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Maytalang I",
+    "psgc": "0403413008",
+    "urban_rural": "Urban",
+    "population": 4085,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Maytalang II",
+    "psgc": "0403413009",
+    "urban_rural": "Rural",
+    "population": 1107,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Primera Parang",
+    "psgc": "0403413010",
+    "urban_rural": "Rural",
+    "population": 1006,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Primera Pulo",
+    "psgc": "0403413011",
+    "urban_rural": "Rural",
+    "population": 2105,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Salac",
+    "psgc": "0403413012",
+    "urban_rural": "Rural",
+    "population": 952,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Segunda Parang",
+    "psgc": "0403413013",
+    "urban_rural": "Rural",
+    "population": 1036,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Segunda Pulo",
+    "psgc": "0403413014",
+    "urban_rural": "Rural",
+    "population": 1630,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Santo Niño",
+    "psgc": "0403413015",
+    "urban_rural": "Rural",
+    "population": 1071,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "name": "Wawa",
+    "psgc": "0403413016",
+    "urban_rural": "Rural",
+    "population": 4236,
+    "census_year": 2024,
+    "source_url": "https://psa.gov.ph/classification/psgc/barangays/0403413000",
+    "checked_on": "2026-12-02"
+  }
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "office": "Municipal Government of Lumban",
+    "phones": [
+      "0917-164-2190"
+    ],
+    "email": "lgulumbanmayor@gmail.com",
+    "address": "Municipal Building, Rizal Street, Barangay Santo Niño, Lumban, Laguna 4014",
+    "hours": "Monday to Friday, 8:00 a.m. to 5:00 p.m.",
+    "social_url": "https://www.facebook.com/LumbanLagunaOfficial",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "National Emergency 911",
+    "phones": [
+      "911"
+    ],
+    "kind": "hotline",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "Lumban Disaster Risk Reduction and Management Office",
+    "phones": [
+      "0965-395-1431"
+    ],
+    "kind": "hotline",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "Lumban Municipal Police Station",
+    "phones": [
+      "0998-598-5651",
+      "0963-420-1016"
+    ],
+    "kind": "hotline",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "Bureau of Fire Protection",
+    "phones": [
+      "557-0771",
+      "0951-294-9285"
+    ],
+    "kind": "hotline",
+    "note": "The landline is listed without an area code.",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "Lumban Rural Health Unit",
+    "phones": [
+      "0948-859-3800"
+    ],
+    "kind": "hotline",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "First Laguna Electric Cooperative (FLECO)",
+    "phones": [
+      "0951-570-4206",
+      "0933-816-8117"
+    ],
+    "kind": "hotline",
+    "source_url": "https://www.lumbanlaguna.com/contact",
+    "checked_on": "2026-12-02",
+    "verification": "listed on municipal website"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "year": 2026,
+    "title": "Assistance to Individuals in Crisis Situation (AICS)",
+    "scope": "Municipal social services",
+    "evidence": "The council catalog lists approval of local AICS guidelines. The Citizen’s Charter also lists AICS as a service.",
+    "municipal_record_id": 2244,
+    "document_number": "MUNICIPAL ORDINANCE NO. 014, S. 2026",
+    "source_url": "https://www.lumbanlaguna.com/ordinances",
+    "service_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=81",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "year": 2026,
+    "title": "Food assistance and rice distribution for indigent individuals or families",
+    "scope": "Municipal social program supported by national funding",
+    "evidence": "Supplemental Annual Investment Plan approval",
+    "planned_amount_php": "5000000.00",
+    "municipal_record_id": 2160,
+    "document_number": "RESOLUTION NO. 065-A, S. 2026",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "year": 2026,
+    "title": "Municipal scholarship grant change",
+    "scope": "Municipal education program",
+    "evidence": "The catalog lists a 2026 resolution adopting a ₱7,000 per semester grant and referring to FY 2027 funding. Implementation needs confirmation.",
+    "municipal_record_id": 2256,
+    "document_number": "RESOLUTION NO. 130, S. 2026",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "year": 2025,
+    "title": "Lumban Super Health Center",
+    "scope": "National infrastructure appropriation",
+    "evidence": "FY 2025 General Appropriations Act, Health Facilities Enhancement Program",
+    "appropriated_amount_php": "3000000.00",
+    "source_url": "https://www.dbm.gov.ph/wp-content/uploads/GAA/GAA2025/VolumeIB/HFEP.pdf#page=11",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "year": 2026,
+    "title": "Flood control structure near Lumban Lakeshore",
+    "scope": "National infrastructure budget proposal",
+    "evidence": "FY 2026 National Expenditure Program proposal",
+    "proposed_amount_php": "126000000.00",
+    "source_url": "https://www.dbm.gov.ph/wp-content/uploads/NEP2026/Details-of-DPWH.pdf#page=525",
+    "checked_on": "2026-12-02"
+  }
+]

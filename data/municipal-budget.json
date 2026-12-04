@@ -1,0 +1,127 @@
+[
+  {
+    "fiscal_year": 2024,
+    "label": "General Fund annual budget",
+    "amount_php": "167223989.00",
+    "evidence": "municipal resolution title",
+    "number": "KAPASIYAHAN BLG. 164, T. 2023",
+    "municipal_record_ids": [
+      1692
+    ],
+    "approved_on_as_listed": "2023-12-18",
+    "notes": "Included because it covers FY 2024. Request the full appropriation ordinance and schedules.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2024,
+    "label": "Disaster preparedness supplemental budget",
+    "amount_php": "600000.00",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 129 S. 2024",
+    "municipal_record_ids": [
+      1802,
+      1803
+    ],
+    "approved_on_as_listed": "2024-11-25",
+    "notes": "The catalog lists the same number, title and date twice. This amount is recorded once.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2025,
+    "label": "Supplemental investment plan funded by savings",
+    "amount_php": "6198467.22",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO.108, S. 2025",
+    "municipal_record_ids": [
+      1912
+    ],
+    "approved_on_as_listed": "2025-09-08",
+    "notes": "Investment-plan amount. The title refers to a separate appropriation ordinance.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "General Fund annual budget",
+    "amount_php": "210687408.00",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 183, SERIES OF 2025",
+    "municipal_record_ids": [
+      1963
+    ],
+    "approved_on_as_listed": "2025-02-21",
+    "notes": "The catalog date precedes other nearby resolution numbers. Confirm the date and amount against the signed document.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "Local economic enterprises annual budget",
+    "amount_php": "12800000.00",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 184, SERIES OF 2025",
+    "municipal_record_ids": [
+      1964
+    ],
+    "approved_on_as_listed": "2025-12-02",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "Gender and Development plan budget",
+    "amount_php": "10534370.40",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 187, SERIES OF 2025",
+    "municipal_record_ids": [
+      1967
+    ],
+    "approved_on_as_listed": "2025-12-02",
+    "notes": "The resolution title describes approval of the plan and proposed budget.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "20% Development Fund programs, projects and activities",
+    "amount_php": "36388481.60",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 185, S. 2025",
+    "municipal_record_ids": [
+      1965
+    ],
+    "approved_on_as_listed": "2025-12-02",
+    "notes": "The title refers to an adopted list of programs and activities. The detailed schedule is needed to reconcile this figure with the General Fund.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "Supplemental budget No. 1",
+    "amount_php": "7174166.22",
+    "evidence": "municipal resolution title",
+    "number": "RESOLUTION NO. 153-A, S. 2026",
+    "municipal_record_ids": [
+      2279
+    ],
+    "approved_on_as_listed": "2026-07-27",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2026,
+    "label": "Supplemental Annual Investment Plan funded by economic enterprise savings",
+    "amount_php": "647983.36",
+    "evidence": "municipal resolution title",
+    "number": "KAPASIYAHAN BLG. 154, T. 2026",
+    "municipal_record_ids": [
+      2280
+    ],
+    "approved_on_as_listed": "2026-07-27",
+    "notes": "Investment-plan amount.",
+    "source_url": "https://www.lumbanlaguna.com/resolutions",
+    "checked_on": "2026-12-02"
+  }
+]
