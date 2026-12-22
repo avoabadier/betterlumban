@@ -2,6 +2,7 @@ import Layout from '../components/Layout'
 import { Arrow } from '../components/SectionHead'
 import { charter } from '../lib/charter'
 import { barangays, censusYear, MUNICIPAL_CHECKED_ON, townHall } from '../lib/data'
+import { CONTACT_EMAIL, mailTo } from '../lib/contact'
 import { fmtDate } from '../lib/format'
 import { authorName, kindOf, recordById, records, shortNumber, titleOf } from '../lib/legislation'
 
@@ -35,9 +36,9 @@ const PRINCIPLES = [
 ]
 
 const HELP = [
-  { title: 'Report a correction', text: 'Found something wrong or outdated? Tell us what and where.', href: `${REPO}/issues/new` },
+  { title: 'Report a correction', text: 'Found something wrong or outdated? Tell us what and where.', href: mailTo('Correction for BetterLumban') },
   { title: 'Contribute', text: 'Help with writing, translation, design or code.', href: REPO },
-  { title: 'Suggest something', text: 'A service, record or page residents would find useful.', href: `${REPO}/issues/new` },
+  { title: 'Suggest something', text: 'A service, record or page residents would find useful.', href: mailTo('Suggestion for BetterLumban') },
 ]
 
 export default function About() {
@@ -94,7 +95,7 @@ export default function About() {
           <div className="sec-title">
             <h2 id="sourcesTitle">Where our information comes from</h2>
             <p>We only publish what an official source or a named publication has released first. Ordinances and resolutions start in 2024.</p>
-            <p className="note">DPWH and PhilGEPS records come from the copies cleaned by <a href={LTP_URL}>Love the Philippines</a>, used under CC BY 4.0. Municipal records last checked {checked}. Some short titles and summaries were drafted with AI tools, so read the official wording before relying on one.</p>
+            <p className="note">DPWH and PhilGEPS records come from the copies cleaned by <a href={LTP_URL}>Love the Philippines</a>, used under CC BY 4.0. Municipal records last checked {checked}. Short titles and summaries are not legal text, so read the official wording before relying on one.</p>
           </div>
           <div className="sources">
             {SOURCES.map((s) => <a key={s.name} className="story" href={s.href}><h3>{s.name}</h3><span>{s.gives}</span><small>{s.from}</small></a>)}
@@ -115,7 +116,7 @@ export default function About() {
         <div className="sec-inner side-split">
           <div className="sec-title">
             <h2 id="helpTitle">Help make it better</h2>
-            <p>Open an issue on GitHub to reach us. Issues are public, so leave out personal details. Started by <a href="https://github.com/avoabadier">@avoabadier</a>, and part of the <a href="https://lgu.bettergov.ph">BetterLGU directory</a>.</p>
+            <p>Email <a href={mailTo('BetterLumban')}>{CONTACT_EMAIL}</a>, or open an issue on GitHub. GitHub issues are public, so leave out personal details. Started by <a href="https://github.com/avoabadier">@avoabadier</a>, and part of the <a href="https://lgu.bettergov.ph">BetterLGU directory</a>.</p>
           </div>
           <div className="help-links">
             {HELP.map((h) => <a key={h.title} className="row" href={h.href}><span><strong>{h.title}</strong>{h.text}</span><Arrow /></a>)}

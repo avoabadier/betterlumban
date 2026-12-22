@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { elementForHash, jumpTo, useReveal } from '../lib/motion'
+import { mailTo } from '../lib/contact'
 import { documentTitle, metaFor } from '../lib/page-meta'
 import LogoMark from './LogoMark'
 
@@ -60,7 +61,7 @@ export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, title, 
 <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px" }}>
 <span style={{ fontWeight: "700", color: "#FFFFFF" }}>Community</span>
 <a href="/about" style={{ color: "#DCE6F5", textDecoration: "none" }}>About BetterLumban</a>
-<a href="https://github.com/avoabadier/betterlumban/issues/new" style={{ color: "#DCE6F5", textDecoration: "none" }}>Report a correction</a>
+<a href={mailTo('Correction for BetterLumban')} style={{ color: "#DCE6F5", textDecoration: "none" }}>Report a correction</a>
 <a href="https://github.com/avoabadier/betterlumban" style={{ color: "#DCE6F5", textDecoration: "none" }}>Contribute on GitHub</a>
 <a href="https://lgu.bettergov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>BetterLGU Directory</a>
 <a href="https://bettergov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>BetterGov.ph</a>

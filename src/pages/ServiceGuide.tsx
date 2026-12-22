@@ -3,10 +3,9 @@ import { useParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import NotFound from './NotFound'
 import { charter, charterPage, guideFor, sectionOf, serviceById, type ServiceGuide as Guide } from '../lib/charter'
+import { mailTo } from '../lib/contact'
 import { townHall, treasurer } from '../lib/data'
 import { fmtDate, fmtPhp, NOT_LISTED } from '../lib/format'
-
-const REPORT_URL = 'https://github.com/avoabadier/betterlumban/issues/new'
 
 /** Short fee wording for the fact tile; the full label from the guide is shown below it. */
 function feeShort(f: Guide['fees']): string {
@@ -61,7 +60,7 @@ export default function ServiceGuide() {
     charterPdf: charter.document_url,
     charterTitle: charter.title,
     checkedOn: fmtDate(guide?.checked_on ?? s.checked_on),
-    reportUrl: REPORT_URL,
+    reportUrl: mailTo(`Correction: ${svc.title} (service ${s.index_number})`),
     eyebrow: guide ? 'Service guide · ' + guide.category : 'Charter service',
     facts: guide
       ? [

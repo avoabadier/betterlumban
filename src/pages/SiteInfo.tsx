@@ -1,4 +1,5 @@
 import Layout from '../components/Layout'
+import { CONTACT_EMAIL, mailTo } from '../lib/contact'
 
 const REPO = 'https://github.com/avoabadier/betterlumban'
 
@@ -30,7 +31,7 @@ export default function SiteInfo() {
                 <li><strong>Hosting.</strong> The company that serves these pages receives your IP address and browser type, as every website host does.</li>
                 <li><strong>Map.</strong> When you scroll near the map on the home page, your browser downloads it from <a href="https://openfreemap.org">OpenFreeMap</a>, which also sees your IP address.</li>
                 <li><strong>Your browser.</strong> A short note may be kept until you close the tab, only to load a new version of the site once. It holds nothing about you.</li>
-                <li><strong>Reports.</strong> Corrections go through GitHub, where they are public. Leave out personal details such as ID numbers, addresses and case records.</li>
+                <li><strong>Reports.</strong> You can email <a href={mailTo('BetterLumban')}>{CONTACT_EMAIL}</a>, and we use your message only to answer it and fix the site. Reports made on GitHub are public. In either, leave out personal details such as ID numbers, addresses and case records.</li>
                 <li><strong>Links.</strong> Other websites, including the municipal website and Facebook, follow their own privacy rules.</li>
               </ul>
             </div>
@@ -59,7 +60,7 @@ export default function SiteInfo() {
                 ))}
                 <li><strong>News photos and officials’ portraits.</strong> From the <a href="https://www.lumbanlaguna.com">municipal website</a>, which says its content is in the public domain unless stated otherwise. Each news photo links to its post. The CC BY 4.0 license above does not cover them.</li>
               </ul>
-              <p>If a photo here is yours and the credit is wrong, or you want it taken down, please <a href={`${REPO}/issues/new`}>tell us</a>.</p>
+              <p>If a photo here is yours and the credit is wrong, or you want it taken down, please <a href={mailTo('Photo on BetterLumban')}>tell us</a>.</p>
             </div>
           </section>
 
@@ -68,7 +69,7 @@ export default function SiteInfo() {
             <div>
               <p>We aim to meet WCAG 2.2 level AA. Pages are checked with an automated tool at phone and desktop sizes, which cannot find every problem, and they have not been tested by people who use screen readers.</p>
               <p>Known limits: the site is only in English for now, some official titles are in Filipino, and the documents we link to are PDFs we do not control. The barangay names on the map are also listed as text on the <a href="/government#barangays">Government page</a>.</p>
-              <p>If something does not work for you, <a href={`${REPO}/issues/new`}>report it</a> and say which page, device and browser you use.</p>
+              <p>If something does not work for you, <a href={mailTo('Accessibility problem on BetterLumban')}>report it</a> and say which page, device and browser you use.</p>
             </div>
           </section>
         </section>
