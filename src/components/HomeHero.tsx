@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 type Hotline = { name: string; phones: { number: string; tel: string }[] }
 type Props = {
@@ -13,16 +13,30 @@ type Props = {
  * The photo is drawn twice with the wordmark in between: the full picture at the back, then
  * lake-caliraya-land.webp, the same picture with the sky cut out. To change the photo, replace
  * both files with a matching pair (same width, land file cropped from the top).
+ *
+ * Opening: nothing moves until both pictures are decoded, so the wordmark can never be seen in
+ * front of the hills. Then the photo fades in and the wordmark rises from behind them.
  */
 export default function HomeHero({ popular, hotlines, checkedOn, onSearch }: Props) {
+  const photo = useRef<HTMLImageElement>(null)
+  const land = useRef<HTMLImageElement>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let live = true
+    const show = () => { if (live) setReady(true) }
+    // A picture that fails to load must not keep the hero hidden.
+    Promise.allSettled([photo.current?.decode(), land.current?.decode()]).then(show)
+    return () => { live = false }
+  }, [])
+
   return (
     <div className="hero">
       <section aria-label="Welcome" className="hero-stage">
-        <div className="hero-scene">
-          <img className="hero-photo" src="/photos/lake-caliraya-hero.webp" width={1920} height={1440} fetchPriority="high" alt="Lake Caliraya in Lumban, with wooded hills behind it" />
+        <div className={ready ? 'hero-scene is-ready' : 'hero-scene'}>
+          <img ref={photo} className="hero-photo" src="/photos/lake-caliraya-hero.webp" width={1920} height={1440} fetchPriority="high" alt="Lake Caliraya in Lumban, with wooded hills behind it" />
           <div aria-hidden="true" className="hero-sky"></div>
-          <h1 className="hero-word">Lumban</h1>
-          <img className="hero-land" src="/photos/lake-caliraya-land.webp" width={1920} height={1000} alt="" />
+          <div className="hero-rise"><h1 className="hero-word">Lumban</h1></div>
+          <img ref={land} className="hero-land" src="/photos/lake-caliraya-land.webp" width={1920} height={1000} fetchPriority="high" alt="" />
           <div aria-hidden="true" className="hero-water"></div>
         </div>
         <div className="hero-lower">

@@ -58,11 +58,17 @@ header nav a:hover { background: #EEF4FD; color: #0B4FB3 !important; }
 .hero-sky { position: absolute; inset: 0 0 62% 0; background: linear-gradient(rgba(10,42,94,0.5), rgba(11,63,143,0.44)); }
 .hero-water { position: absolute; inset: 40% 0 0 0; background: linear-gradient(rgba(10,42,94,0) 0%, rgba(10,42,94,0.8) 26%, rgba(10,42,94,0.94) 60%); }
 .hero-word {
-  position: absolute; left: 50%; bottom: 62.2%; transform: translateX(-50%); margin: 0; white-space: nowrap;
+  position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%); margin: 0; white-space: nowrap;
   font-size: clamp(76px, 26cqi, 560px); line-height: 0.74; font-weight: 800; letter-spacing: -0.055em; color: #FFFFFF;
-  animation: hero-rise 1.8s cubic-bezier(.16,.84,.24,1) both;
 }
-@keyframes hero-rise { from { transform: translate(-50%, 62%); } to { transform: translate(-50%, 0); } }
+/* The box ends just under the lowest hill line, so the wordmark is cut off there while it is still low. */
+.hero-rise { position: absolute; inset: 0 0 60% 0; overflow: hidden; }
+.hero-scene { opacity: 0; }
+.hero-scene.is-ready { opacity: 1; transition: opacity 900ms ease-out; }
+.hero-scene .hero-word { will-change: transform; }
+.hero-scene:not(.is-ready) .hero-word { transform: translate(-50%, 115%); }
+.hero-scene.is-ready .hero-word { animation: hero-rise 2.6s 300ms cubic-bezier(.4,0,.2,1) both; }
+@keyframes hero-rise { from { transform: translate(-50%, 115%); } to { transform: translate(-50%, 0); } }
 .hero-lower {
   position: relative; box-sizing: border-box; max-width: 1200px; margin: 0 auto;
   padding: calc(max(35.5cqi, 419px) + var(--top)) 24px 26px;
@@ -90,10 +96,11 @@ header nav a:hover { background: #EEF4FD; color: #0B4FB3 !important; }
   .hero { --top: -84px; }
   .hero-hotlines > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
-@media (max-width: 900px) { .hero-word { bottom: 64.4%; } }
-@media (max-width: 600px) { .hero-word { bottom: 66.4%; } }
+@media (max-width: 900px) { .hero-word { bottom: 11%; } }
+@media (max-width: 600px) { .hero-word { bottom: 16%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .arrow, .card, .tile, .ease, .kb, .rise, .reveal, .reveal-slow, .card.reveal { transition: none !important; }
-  .hero-word { animation: none; }
+  .hero-scene.is-ready { transition: none; }
+  .hero-scene.is-ready .hero-word { animation: none; }
 }
