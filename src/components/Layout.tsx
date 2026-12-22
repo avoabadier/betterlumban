@@ -16,8 +16,9 @@ export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, childre
   return (
 <div style={{ background: pageBg }}>
 <main>{children}</main>
-<footer style={{ background: "#0A2A5E", color: "#DCE6F5" }}>
-<svg aria-hidden="true" viewBox="0 0 1200 24" preserveAspectRatio="none" width="100%" height="24" style={{ display: "block", background: footerTop }}><path d="M0 24 V12 C 100 0 200 0 300 12 S 500 24 600 12 S 800 0 900 12 S 1100 24 1200 12 V24 Z" fill="#0A2A5E"></path></svg>
+{/* The page colour behind the wave is part of the footer, so display scaling cannot leave a line around the wave. */}
+<footer style={{ background: `linear-gradient(${footerTop} 23px, #0A2A5E 23px)`, color: "#DCE6F5" }}>
+<svg aria-hidden="true" viewBox="0 0 1200 24" preserveAspectRatio="none" width="100%" height="24" style={{ display: "block" }}><path d="M0 24 V12 C 100 0 200 0 300 12 S 500 24 600 12 S 800 0 900 12 S 1100 24 1200 12 V24 Z" fill="#0A2A5E"></path></svg>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 24px 28px", display: "flex", flexDirection: "column", gap: "36px" }}>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "32px" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
