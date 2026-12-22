@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type maplibregl from 'maplibre-gl'
+import HomeHero from '../components/HomeHero'
 import Layout from '../components/Layout'
 import { reducedMotion, useReveal } from '../lib/motion'
 import {
@@ -10,7 +11,6 @@ import {
 } from '../lib/data'
 import { fmtDate, nameCase, typeLabel } from '../lib/format'
 
-const HERO = ['hEyebrow', 'hWord', 'hMission', 'hSearch', 'hPopular', 'heroR', 'heroH']
 /**
  * Starting view, as Avo framed it: town proper in the middle, Laguna de Bay upper left,
  * Kalayaan upper right, Lake Caliraya on the right, Santa Cruz and Pagsanjan along the bottom.
@@ -24,13 +24,6 @@ const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
 
 const NEWS_FIRST = 5
 const NEWS_STEP = 10
-
-const HIGHLIGHTS = [
-  { title: 'Burda', sub: 'Hand embroidery on piña', credit: 'Photo: Valenzuela400, CC BY-SA 4.0', img: '/photos/burda.jpg', alt: 'Piña cloth stretched on an embroidery hoop in Lumban', pos: 'center' },
-  { title: 'San Sebastian Parish Church', sub: 'The parish church of Lumban', credit: 'Photo: Ramon FVelasquez, CC BY-SA 3.0', img: '/photos/san-sebastian-church.jpg', alt: 'Facade and bell tower of San Sebastian Parish Church, Lumban', pos: 'center 30%' },
-  { title: 'Burdang Lumban Festival', sub: 'Third week of September', credit: 'Photo needed', img: '', alt: '', pos: 'center' },
-  { title: 'Lumbang Tree', sub: 'The tree the town is named after', credit: 'Photo: Craig Franklin, CC BY-SA 3.0 AU', img: '/photos/lumbang-tree.jpg', alt: 'A lumbang (candlenut) tree in full leaf', pos: 'center 40%' },
-]
 
 /** Short labels for the hotline tiles; anything not listed shows its full name. */
 const HOTLINE_LABELS: Record<string, string> = {
@@ -131,17 +124,8 @@ function loadMapAssets() {
 }
 
 export default function Home() {
-  const rv = useReveal(HERO, 36)
+  const rv = useReveal()
   const navigate = useNavigate()
-
-  /* Highlights accordion: advances every 6s, hover opens a panel and holds, click selects and stops. */
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(() => reducedMotion())
-  const hoverHold = useRef(false)
-  useEffect(() => {
-    const t = setInterval(() => { if (!paused && !hoverHold.current) setActive((a) => (a + 1) % HIGHLIGHTS.length) }, 6000)
-    return () => clearInterval(t)
-  }, [paused])
 
   /* Lumban in numbers: count up when 12% visible, reset when fully out of view. */
   const [numbersIn, setNumbersIn] = useState(false)
@@ -231,19 +215,6 @@ export default function Home() {
 
   const v = {
     rv,
-    panState: 'running',
-    hlEnter: () => { hoverHold.current = true },
-    hlLeave: () => { hoverHold.current = false },
-    items: HIGHLIGHTS.map((it, i) => {
-      const on = i === active
-      return {
-        ...it, num: '0' + (i + 1), on, off: !on, hasImg: !!it.img, noImg: !it.img,
-        pressed: on, grow: on ? 5 : 1, opacity: on ? 1 : 0, scale: on ? 1 : 1.08, dim: on ? 1 : 0.55,
-        tabColor: on ? '#0A2A5E' : '#4A5A70', tabLine: on ? '#0B4FB3' : '#DCE4EF',
-        pick: () => { setActive(i); setPaused(true) },
-        hover: () => setActive(i),
-      }
-    }),
     onSearch: (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault()
       const q = String(new FormData(e.currentTarget).get('q') ?? '').trim()
@@ -251,11 +222,11 @@ export default function Home() {
     },
     popular: POPULAR.filter(([, id]) => serviceById(id)).map(([label, id]) => ({ label, href: `/services/${id}` })),
     checkedShort: fmtDate(hotlines[0]?.checked_on),
-    // One card per office, as in contacts.json; offices with two numbers show both on the same card.
+    // One entry per office in the hero strip.
     hotlines: hotlines.map((h) => ({
       name: HOTLINE_LABELS[h.office] ?? h.office,
       // First listed number only; every number is still on the Government page contacts list.
-      phones: h.phones.slice(0, 1).map((n, i) => ({ number: n, tel: 'tel:' + n.replace(/[^\d+]/g, ''), sep: i > 0 })),
+      phones: h.phones.slice(0, 1).map((n) => ({ number: n, tel: 'tel:' + n.replace(/[^\d+]/g, '') })),
     })),
     charterPdf: charter.document_url,
     charterSections: charterSections
@@ -314,32 +285,7 @@ export default function Home() {
 // Markup ported from design/pages/home.dc.html
 function Body({ v }: { v: any }) {
   return (<>
-<section aria-label="Welcome" style={{ background: "#FFFFFF" }}>
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "36px 24px 40px", display: "flex", flexDirection: "column", gap: "24px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "28px 36px", alignItems: "stretch" }}><div style={{ flex: "999 1 560px", minWidth: "0", containerType: "inline-size", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "22px" }}>
-<div className="reveal-slow" data-rv="hEyebrow" style={{ opacity: v.rv.hEyebrow.o, transform: `translateY(${v.rv.hEyebrow.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 24px", fontSize: "12px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#0B4FB3" }}><span>Bayan ng Lumban · Laguna</span><span style={{ color: "#4A5A70" }}>Embroidery Capital of the Philippines</span></div>
-<h1 className="phototype reveal-slow" data-rv="hWord" style={{ opacity: v.rv.hWord.o, transform: `translateY(${v.rv.hWord.y}px)`, transitionDelay: "200ms", margin: "0", fontSize: "clamp(72px, 27cqi, 236px)", lineHeight: "0.82", fontWeight: "800", letterSpacing: "-0.06em", animationPlayState: v.panState }}>Lumban</h1>
-<p className="reveal-slow" data-rv="hMission" style={{ opacity: v.rv.hMission.o, transform: `translateY(${v.rv.hMission.y}px)`, transitionDelay: "500ms", margin: "0", fontSize: "24px", lineHeight: "1.38", fontWeight: "600", color: "#0A2A5E", maxWidth: "680px" }}>Town services, offices and public records, made clear. Written by volunteers, always pointing back to official sources.</p>
-<form role="search" onSubmit={v.onSearch} className="reveal-slow" data-rv="hSearch" style={{ opacity: v.rv.hSearch.o, transform: `translateY(${v.rv.hSearch.y}px)`, transitionDelay: "750ms", display: "flex", flexWrap: "wrap", gap: "8px", background: "#FFFFFF", padding: "6px", borderRadius: "12px", border: "1px solid #DCE4EF", maxWidth: "560px" }}><label htmlFor="homeSearch" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search services</label><div style={{ flex: "1 1 240px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="homeSearch" name="q" type="search" placeholder="Search a service, e.g. business permit" style={{ flex: "1", minWidth: "0", border: "0", outline: "none", background: "transparent", color: "#0F1B2D", font: "inherit", fontSize: "16px", padding: "12px 0" }} /></div><button type="submit" style={{ font: "inherit", fontWeight: "700", fontSize: "15px", background: "#0B4FB3", color: "#FFFFFF", border: "0", borderRadius: "8px", padding: "0 22px", minHeight: "46px", cursor: "pointer" }}>Search</button></form>
-<div className="reveal-slow" data-rv="hPopular" style={{ opacity: v.rv.hPopular.o, transform: `translateY(${v.rv.hPopular.y}px)`, transitionDelay: "950ms", display: "flex", flexWrap: "wrap", gap: "6px 18px", alignItems: "center" }}><span style={{ fontSize: "14px", color: "#4A5A70" }}>Popular:</span>{(v.popular || []).map((p: any, i_p: number) => (<Fragment key={i_p}><a href={p.href} style={{ fontSize: "14px", fontWeight: "600", color: "#0B3F8F", textDecoration: "underline", textUnderlineOffset: "4px", textDecorationColor: "#8FB0E6" }}>{p.label}</a></Fragment>))}</div>
-</div><div className="reveal-slow" data-rv="heroR" style={{ opacity: v.rv.heroR.o, transform: `translateY(${v.rv.heroR.y}px)`, transitionDelay: "650ms", flex: "1 1 400px", display: "flex", flexDirection: "column", gap: "10px", minHeight: "520px" }}>
-<div role="group" aria-label="What Lumban is known for" onMouseEnter={v.hlEnter} onMouseLeave={v.hlLeave} style={{ flex: "1", display: "flex", flexDirection: "column", gap: "4px" }}>
-{(v.items || []).map((it: any, i_it: number) => (<Fragment key={i_it}>
-<button type="button" className="ease" onClick={it.pick} onMouseEnter={it.hover} aria-pressed={it.pressed} style={{ position: "relative", flexGrow: it.grow, flexBasis: "0", minHeight: "56px", overflow: "hidden", border: "0", padding: "0", margin: "0", cursor: "pointer", textAlign: "left", font: "inherit", background: "#0B3F8F", color: "#FFFFFF" }}>
-{it.hasImg ? (<><img src={it.img} alt={it.alt} style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: it.pos, display: "block" }} /></>) : null}
-{it.noImg ? (<><span aria-hidden="true" style={{ position: "absolute", inset: "0", background: "#0B3F8F" }}></span><span aria-hidden="true" style={{ position: "absolute", inset: "10px", border: "2px dashed rgba(255,255,255,0.45)" }}></span></>) : null}
-<span aria-hidden="true" style={{ position: "absolute", inset: "0", background: "linear-gradient(90deg, rgba(10,42,94,0.88) 0%, rgba(10,42,94,0.35) 70%, rgba(10,42,94,0.15) 100%)" }}></span>
-<span style={{ position: "absolute", left: "16px", right: "16px", bottom: "12px", display: "flex", flexDirection: "column", gap: "3px" }}>
-<span style={{ display: "flex", alignItems: "baseline", gap: "10px" }}><span style={{ fontSize: "11px", fontWeight: "700", letterSpacing: "0.14em", color: "#B9CCEA" }}>{it.num}</span><span style={{ fontSize: "17px", fontWeight: "700" }}>{it.title}</span></span>
-{it.on ? (<><span style={{ fontSize: "13px", color: "#DCE6F5" }}>{it.sub}</span><span style={{ fontSize: "11px", color: "#B9CCEA" }}>{it.credit}</span></>) : null}
-</span>
-</button>
-</Fragment>))}
-</div>
-</div></div>
-<div id="emergency" className="reveal-slow" data-rv="heroH" style={{ opacity: v.rv.heroH.o, transform: `translateY(${v.rv.heroH.y}px)`, transitionDelay: "1200ms", display: "flex", flexDirection: "column", gap: "10px", padding: "16px", borderRadius: "14px", background: "#F6F8FB", border: "1px solid #E3E9F2" }}><div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px 16px", alignItems: "baseline" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "16px", fontWeight: "700", color: "#0A2A5E" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>Emergency hotlines</span><span style={{ fontSize: "12px", color: "#4A5A70" }}>{"lumbanlaguna.com · checked "}{v.checkedShort}</span></div><div className="hotline-row" style={{ display: "flex", flexWrap: "nowrap", gap: "6px", overflowX: "auto", scrollbarWidth: "thin" }}>{(v.hotlines || []).map((h: any, i_h: number) => (<Fragment key={i_h}><div role="group" aria-label={h.name} style={{ flex: "none", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "7px", minHeight: "48px", padding: "0 10px", borderRadius: "10px", border: "1px solid #DCE4EF", background: "#FFFFFF", color: "#0B3F8F" }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg><span style={{ display: "flex", flexDirection: "column", lineHeight: "1.15" }}><span style={{ fontSize: "11px", fontWeight: "600", color: "#4A5A70" }}>{h.name}</span><span style={{ display: "flex", flexWrap: "nowrap", alignItems: "baseline", columnGap: "5px" }}>{(h.phones || []).map((p: any, i_p: number) => (<Fragment key={i_p}>{p.sep ? (<span aria-hidden="true" style={{ color: "#9AA9BE", fontWeight: "400" }}>/</span>) : null}<a href={p.tel} aria-label={`Call ${h.name} at ${p.number}`} style={{ fontSize: "14.5px", fontWeight: "700", fontVariantNumeric: "tabular-nums", color: "#0B3F8F", textDecoration: "none", padding: "4px 0" }}>{p.number}</a></Fragment>))}</span></span></div></Fragment>))}</div></div>
-</div>
-</section>
+<HomeHero popular={v.popular} hotlines={v.hotlines} checkedOn={v.checkedShort} onSearch={v.onSearch} />
 
 <section>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "88px 24px 80px", display: "flex", flexDirection: "column", gap: "36px" }}>
