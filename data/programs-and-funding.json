@@ -8,7 +8,9 @@
     "document_number": "MUNICIPAL ORDINANCE NO. 014, S. 2026",
     "source_url": "https://www.lumbanlaguna.com/ordinances",
     "service_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=81",
-    "checked_on": "2026-12-02"
+    "checked_on": "2026-12-02",
+    "plain_title": "Crisis assistance (AICS)",
+    "plain_summary": "Help for people facing illness, a death in the family or other emergencies. Local guidelines passed in June 2026."
   },
   {
     "year": 2026,
@@ -19,7 +21,9 @@
     "municipal_record_id": 2160,
     "document_number": "RESOLUTION NO. 065-A, S. 2026",
     "source_url": "https://www.lumbanlaguna.com/resolutions",
-    "checked_on": "2026-12-02"
+    "checked_on": "2026-12-02",
+    "plain_title": "Rice and food for indigent families",
+    "plain_summary": "A town program supported by national funding, in the 2026 supplemental investment plan."
   },
   {
     "year": 2026,
@@ -29,7 +33,10 @@
     "municipal_record_id": 2256,
     "document_number": "RESOLUTION NO. 130, S. 2026",
     "source_url": "https://www.lumbanlaguna.com/resolutions",
-    "checked_on": "2026-12-02"
+    "checked_on": "2026-12-02",
+    "plain_title": "Scholarship grant",
+    "plain_summary": "A 2026 resolution sets the grant at this amount. When it starts still needs confirming.",
+    "grant_per_semester_php": "7000.00"
   },
   {
     "year": 2025,
@@ -38,7 +45,9 @@
     "evidence": "FY 2025 General Appropriations Act, Health Facilities Enhancement Program",
     "appropriated_amount_php": "3000000.00",
     "source_url": "https://www.dbm.gov.ph/wp-content/uploads/GAA/GAA2025/VolumeIB/HFEP.pdf#page=11",
-    "checked_on": "2026-12-02"
+    "checked_on": "2026-12-02",
+    "plain_title": "Lumban Super Health Center",
+    "plain_summary": "Health facility money in the 2025 national budget."
   },
   {
     "year": 2026,
@@ -47,6 +56,8 @@
     "evidence": "FY 2026 National Expenditure Program proposal",
     "proposed_amount_php": "126000000.00",
     "source_url": "https://www.dbm.gov.ph/wp-content/uploads/NEP2026/Details-of-DPWH.pdf#page=525",
-    "checked_on": "2026-12-02"
+    "checked_on": "2026-12-02",
+    "plain_title": "Flood control near the lakeshore",
+    "plain_summary": "Listed in the proposed 2026 national budget. A proposal is not yet an approval."
   }
 ]

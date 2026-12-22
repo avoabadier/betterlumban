@@ -52,3 +52,15 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 /** "Resolution" before "RESOLUTION NO. 170" repeats itself; drop the type when the number already names it. */
 export const typeLabel = (type: string, number: string) =>
   new RegExp(type, 'i').test(number) ? '' : type.charAt(0).toUpperCase() + type.slice(1)
+
+const KEEP_CAPS = /^(JTC|DMLC|GEMTECH|JEM|VNR|ECY|CCTV|MDRRMO|TESDA|PR1ME|A3|II|III|IV|IT|NC|FMR|([A-Z]\.)+)$/
+
+/** Company and contract names listed in capitals: "J.B. ALARCON ENTERPRISES" -> "J.B. Alarcon Enterprises". */
+export function listingCase(s: string): string {
+  return s.replace(/[\p{L}\d.']+/gu, (w, at: number) => {
+    if (KEEP_CAPS.test(w)) return w
+    const low = w.toLowerCase()
+    if (at > 0 && /^(and|of|for|the|to|in|y)$/.test(low)) return low
+    return low.charAt(0).toUpperCase() + low.slice(1)
+  })
+}
