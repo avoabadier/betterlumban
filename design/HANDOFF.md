@@ -31,10 +31,10 @@ The mockups are design-canvas files, not production code. They load a canvas run
 ### Home, top to bottom
 1. **Utility bar** (navy): "Volunteer-run community guide · Not an official website of the Municipality of Lumban", English / Filipino switch.
 2. **Header**: logo, "BetterLumban" wordmark, tagline, main nav. Sticky (see §4).
-3. **Hero**:
-   - **Left column:** "Bayan ng Lumban · Laguna" with "Embroidery Capital of the Philippines" beside it, the photo-filled **Lumban** wordmark, a one-line mission, the service search, and "Popular:" links.
-   - **Right column:** the **highlights accordion**, four square panels: Burda, San Sebastian Parish Church, Burdang Lumban Festival (no photo yet; designed placeholder) and Lumbang Tree.
-   - **Below both columns:** the **emergency hotlines panel** (`id="emergency"`), with a call link for each number.
+3. **Hero** (revised December 2026, "Rising over Caliraya"; built in `src/components/HomeHero.tsx`):
+   - The **Lumban** wordmark stands behind the hills of a full-width Lake Caliraya photo, with the mission line, service search and "Popular" links over the water.
+   - Below it, a slim **emergency hotlines strip** (`id="emergency"`): one call link per office and a link to all contacts.
+   - This replaces the photo-filled wordmark, the highlights accordion and the hero entrance described in §3 and §4.
 4. **Find a service**: 8 Charter section cards (number, name, service count, Charter pages), plus "Open full Charter" and "All services" links.
 5. **Lumban in numbers** (`id="glance"`): population, barangays, urban and rural counts; "Population by barangay" bar list in two columns.
 6. **Map of Lumban** (`id="map"`, navy band): interactive blue map (see §5).
@@ -220,7 +220,7 @@ All are from Wikimedia Commons. Show the credit wherever the photo appears.
 | `burda.jpg` | Valenzuela400, CC BY-SA 4.0 | Home wordmark fill, Burda highlight, Services title |
 | `san-sebastian-church.jpg` | Ramon FVelasquez, CC BY-SA 3.0 | Church highlight, Government title |
 | `pagsanjan-river.jpg` | Ralff Nestor Nacor, CC BY-SA 4.0 | Ordinances title |
-| `lake-caliraya.jpg` | Judgefloro, CC0 | Transparency title |
+| `lake-caliraya.jpg` | Judgefloro, CC0 | Transparency title; `lake-caliraya-hero.webp` and `lake-caliraya-land.webp` (sky cut out) are made from it for the home hero |
 | `embroidery-shop.jpg` | Valenzuela400, CC BY-SA 4.0 | About title |
 | `lumbang-tree.jpg` | Craig Franklin, CC BY-SA 3.0 AU | Lumbang Tree highlight. **Taken in Brisbane, not Lumban: replace it with a local photo when one is available.** |
 
