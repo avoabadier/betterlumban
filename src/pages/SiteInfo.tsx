@@ -2,8 +2,9 @@ import Layout from '../components/Layout'
 
 const REPO = 'https://github.com/avoabadier/betterlumban'
 
-const PHOTOS = [
-  { what: 'Embroidery photos on the Services and About pages', who: 'Valenzuela400', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', changes: 'Cropped, resized and tinted. Our edited copies are shared under the same license.' },
+const PHOTOS: { what: string; file?: string; who: string; license: string; licenseUrl: string; changes: string }[] = [
+  { what: 'Embroidery hoop on the Services page', file: 'https://commons.wikimedia.org/wiki/File:Famous_Lumban_Laguna_embroidery_hoops_and_framesB.jpg', who: 'Valenzuela400', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', changes: 'Resized, cropped to fit the page and tinted. Our edited copy is shared under the same license.' },
+  { what: 'Embroidery stall on the About page', file: 'https://commons.wikimedia.org/wiki/File:Famous_Lumban_Laguna_embroidery_iconic_Filipiniana_Mestiza_Bolero_F.jpg', who: 'Valenzuela400', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', changes: 'Resized, cropped to fit the page. Our edited copy is shared under the same license.' },
   { what: 'Lake Caliraya on the home page', who: 'Judgefloro', license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', changes: 'Cropped, tinted and cut out along the hills.' },
 ]
 
@@ -54,7 +55,7 @@ export default function SiteInfo() {
             <div>
               <ul>
                 {PHOTOS.map((p) => (
-                  <li key={p.what}><strong>{p.what}.</strong> By {p.who}, <a href={p.licenseUrl}>{p.license}</a>, via Wikimedia Commons. {p.changes}</li>
+                  <li key={p.what}><strong>{p.what}.</strong> By {p.who}, <a href={p.licenseUrl}>{p.license}</a>, via {p.file ? <a href={p.file}>Wikimedia Commons</a> : 'Wikimedia Commons'}. {p.changes}</li>
                 ))}
                 <li><strong>News photos and officials’ portraits.</strong> From the <a href="https://www.lumbanlaguna.com">municipal website</a>, which says its content is in the public domain unless stated otherwise. Each news photo links to its post. The CC BY 4.0 license above does not cover them.</li>
               </ul>
