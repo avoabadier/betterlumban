@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { elementForHash, scrollToElement } from '../lib/motion'
+import { elementForHash, scrollToElement, useSmoothScroll } from '../lib/motion'
 import { preloadPage } from '../routes'
 import LogoMark from './LogoMark'
 
@@ -23,6 +23,7 @@ const NAV_ON = { padding: "10px 14px", borderRadius: "8px", fontWeight: "700", f
 export default function Shell() {
   const { pathname, hash } = useLocation()
   const navigate = useNavigate()
+  useSmoothScroll()
   const header = useRef<HTMLElement>(null)
 
   // The menu wraps to more rows on narrow windows: anchors stop below the header at any height (index.css).

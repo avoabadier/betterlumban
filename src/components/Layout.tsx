@@ -1,6 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
-import { elementForHash, useReveal } from '../lib/motion'
+import { elementForHash, jumpTo, useReveal } from '../lib/motion'
 import LogoMark from './LogoMark'
 
 /** Page body and footer, shown under the header in Shell.tsx. */
@@ -10,9 +10,7 @@ export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, childre
 
   // On a new page, go to the #anchor if there is one, else to the top.
   useLayoutEffect(() => {
-    const el = elementForHash(hash)
-    if (el) el.scrollIntoView()
-    else window.scrollTo(0, 0)
+    jumpTo(elementForHash(hash))
   }, [pathname, hash])
 
   return (
