@@ -2,6 +2,7 @@ import legislationJson from '../../data/legislation.json' with { type: 'json' }
 import plainTitles from '../../data/plain-titles.json' with { type: 'json' }
 import recordNotes from '../../data/record-notes.json' with { type: 'json' }
 import { nameCase } from './format.ts'
+import { t } from './i18n.ts'
 
 export type Legislation = {
   municipal_record_id: number; type: string; number: string; title: string; approved_on: string | null
@@ -9,7 +10,7 @@ export type Legislation = {
   request_copy_url: string | null; source_url: string; checked_on: string
 }
 
-const plain = new Map(plainTitles.map((t) => [t.municipal_record_id, t.plain_title]))
+const plain = new Map(plainTitles.map((p) => [p.municipal_record_id, p.plain_title]))
 
 /** Records whose listed date does not fit the numbers around them, with the likely date and why. */
 const notes = new Map(recordNotes.map((n) => [n.municipal_record_id, n]))
@@ -55,7 +56,7 @@ export const repeatsMerged = mergedInto.size
 
 export const recordById = (id: number) => mergedInto.get(id) ?? records.find((r) => r.municipal_record_id === id)
 
-export const kindOf = (r: Legislation) => r.type.charAt(0).toUpperCase() + r.type.slice(1)
+export const kindOf = (r: Legislation) => t(r.type.charAt(0).toUpperCase() + r.type.slice(1))
 export const shortNumber = (r: Legislation) => /\d+(-[A-Z])?/.exec(r.number)?.[0] ?? ''
 
 /** Authors, then co-authors, without the "HON." the source puts before each name. */
@@ -99,10 +100,17 @@ function tidyTitle(title: string): string {
 /** The short title written for this site (data/plain-titles.json), or the official one in sentence case. */
 export function titleOf(r: Legislation): string {
   let title = titles.get(r)
-  if (title === undefined) titles.set(r, title = plain.get(r.municipal_record_id) ?? tidyTitle(r.title))
+  if (title === undefined) titles.set(r, title = t(plainTitle(r) ?? tidyTitle(r.title)))
   return title
 }
 const titles = new Map<Legislation, string>()
+
+/** The short title written for this site, in English, or undefined when there is none yet. */
+export const plainTitle = (r: Legislation) => plain.get(r.municipal_record_id)
+/** Language of the official title, for screen readers. */
+export const officialLang = (r: Legislation) => (/\b(ng|sa|mga|ang)\b/i.test(r.title) ? 'fil' : 'en')
+/** Language of titleOf(r): undefined means the language of the page. */
+export const titleLang = (r: Legislation) => (plainTitle(r) ? undefined : officialLang(r))
 
 /* ---------- Topics ---------- */
 
@@ -112,12 +120,13 @@ const TOPICS: Record<string, string> = {
   'LAND USE': 'Land use', 'ANTI-DRUG': 'Anti-drug',
 }
 export const OTHER = 'Other'
+const MONEY = 'Budget and funds'
 
-/** Plain name for the first tag the municipal catalog gives a record; '' when it has none. */
+/** Plain name, in English, for the first tag the municipal catalog gives a record; '' when it has none. */
 export function topicOf(r: Legislation): string {
   const tags = r.tags_as_listed
   if (!tags) return ''
   const known = TOPICS[tags.split(',')[0].trim()]
   if (known) return known
-  return /FUND|BUDGET|INVESTMENT PLAN/.test(tags) ? 'Budget and funds' : OTHER
+  return /FUND|BUDGET|INVESTMENT PLAN/.test(tags) ? MONEY : OTHER
 }

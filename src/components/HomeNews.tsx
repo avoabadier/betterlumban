@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { news, type NewsUpdate } from '../lib/news'
 import { fmtDate } from '../lib/format'
+import { t } from '../lib/i18n'
 import { newsCredit, newsPhoto, newsSrcSet } from '../lib/photos'
 import SectionHead from './SectionHead'
 
@@ -11,7 +12,7 @@ const GRID_STEP = 8
 /** Today in Lumban as YYYY-MM-DD, whatever the visitor's own time zone. */
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
-const titleOf = (n: NewsUpdate) => n.display_headline || n.headline
+const titleOf = (n: NewsUpdate) => t(n.display_headline || n.headline)
 
 /** `sizes` is the width the photo is shown at, so small slots download the small file. */
 function Photo({ post, sizes }: { post: NewsUpdate; sizes: string }) {
@@ -24,9 +25,9 @@ function Meta({ post }: { post: NewsUpdate }) {
   const deadline = post.registration_deadline
   return (
     <span className="story-meta">
-      {post.category ? <><strong>{post.category}</strong> · </> : null}
+      {post.category ? <><strong>{t(post.category)}</strong> · </> : null}
       {fmtDate(post.published_on)}
-      {deadline ? (deadline < TODAY ? ' · Registration closed' : ` · Register by ${fmtDate(deadline)}`) : null}
+      {deadline ? (deadline < TODAY ? ' · ' + t('Registration closed') : ' · ' + t('Register by {date}', { date: fmtDate(deadline) })) : null}
     </span>
   )
 }
@@ -43,8 +44,8 @@ export default function HomeNews() {
     <section id="news" aria-labelledby="newsTitle" className="sec">
       <div className="sec-inner">
         <div className="reveal" data-rv="newsHead">
-          <SectionHead id="newsTitle" title="News and updates" href="https://www.lumbanlaguna.com" link="Municipal website">
-            Announcements from the Municipality of Lumban, with headlines shortened by us. Each one opens the official post.
+          <SectionHead id="newsTitle" title={t('News and updates')} href="https://www.lumbanlaguna.com" link={t('Municipal website')}>
+            {t('Announcements from the Municipality of Lumban, with headlines shortened by us. Each one opens the official post.')}
           </SectionHead>
         </div>
 
@@ -54,7 +55,7 @@ export default function HomeNews() {
             <span className="story-text">
               <Meta post={lead} />
               <h3>{titleOf(lead)}</h3>
-              {lead.summary ? <span className="story-summary">{lead.summary}</span> : null}
+              {lead.summary ? <span className="story-summary">{t(lead.summary)}</span> : null}
             </span>
           </a>
           <div className="news-side">
@@ -64,7 +65,7 @@ export default function HomeNews() {
                 <span className="story-text">
                   <Meta post={n} />
                   <h3>{titleOf(n)}</h3>
-                  {n.summary && !newsPhoto(n.municipal_news_id) ? <span className="story-summary">{n.summary}</span> : null}
+                  {n.summary && !newsPhoto(n.municipal_news_id) ? <span className="story-summary">{t(n.summary)}</span> : null}
                 </span>
               </a>
             ))}
@@ -81,10 +82,10 @@ export default function HomeNews() {
         </div>
 
         <div className="news-foot">
-          {left > 0 ? <button type="button" className="solid-btn" onClick={() => setShown((s) => s + GRID_STEP)}>Show {Math.min(GRID_STEP, left)} more</button> : null}
+          {left > 0 ? <button type="button" className="solid-btn" onClick={() => setShown((s) => s + GRID_STEP)}>{t('Show {n} more', { n: Math.min(GRID_STEP, left) })}</button> : null}
           <p className="fine">
-            {news.length} posts from {fmtDate(news[news.length - 1].published_on)} to {fmtDate(lead.published_on)}, checked {fmtDate(lead.checked_on)}.
-            {newsCredit ? ` Photos: ${newsCredit}, from each linked post.` : ''}
+            {t('{n} posts from {first} to {last}, checked {date}.', { n: news.length, first: fmtDate(news[news.length - 1].published_on), last: fmtDate(lead.published_on), date: fmtDate(lead.checked_on) })}
+            {newsCredit ? ' ' + t('Photos: {names}, from each linked post.', { names: newsCredit }) : ''}
           </p>
         </div>
       </div>
