@@ -1,173 +1,245 @@
-import { Fragment, useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Fuse from 'fuse.js'
 import { useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
-import { useReveal } from '../lib/motion'
-import { legislation, SNAPSHOT_CHECKED_ON, type Legislation } from '../lib/data'
-import { fmtDate, nameCase, NOT_LISTED, plural, typeLabel, yearOf } from '../lib/format'
+import PageHero from '../components/PageHero'
+import SearchField from '../components/SearchField'
+import { SNAPSHOT_CHECKED_ON, type Legislation } from '../lib/data'
+import { fmtDate, plural, yearOf } from '../lib/format'
+import { authorKey, authorName, kindOf, OTHER, recordById, records, shortNumber, titleOf, topicOf } from '../lib/legislation'
+import { scrollToElement } from '../lib/motion'
+import { officialPhoto, officialsCredit } from '../lib/photos'
 
-const PAGE = 25
-const typeName = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+const PAGE = 20
+/** Longer titles are cut at three lines until the record is opened. */
+const SHORT_TITLE = 125
+const CONTACT_URL = 'https://www.lumbanlaguna.com/contact'
+
+type Kind = 'all' | 'ordinance' | 'resolution'
+const countOf = (kind: Kind) => (kind === 'all' ? records.length : records.filter((r) => r.type === kind).length)
+const KINDS: { id: Kind; label: string; figure: string; note: string }[] = [
+  { id: 'all', label: 'All records', figure: String(countOf('all')), note: 'Every record in the catalog' },
+  { id: 'ordinance', label: 'Ordinances', figure: String(countOf('ordinance')), note: 'Local laws everyone in Lumban follows' },
+  { id: 'resolution', label: 'Resolutions', figure: String(countOf('resolution')), note: 'Decisions, requests and recognitions' },
+]
+
+const DAILY_LIFE = [
+  { id: 2249, title: 'Burda at work', text: 'Employees of restaurants, hotels, banks and other businesses wear Burdang Lumban-inspired attire at least twice a week.' },
+  { id: 2012, title: 'No gambling', text: 'All forms of gambling are banned in Lumban, with penalties for violators.' },
+  { id: 2231, title: 'Plant a lumbang tree', text: 'Graduating senior high school students plant lumbang trees before they finish.' },
+  { id: 1726, title: 'Smoking and vaping', text: 'Cigarettes and vapes cannot be used, sold or advertised in certain places.' },
+].flatMap((law) => { const record = recordById(law.id); return record ? [{ ...law, record }] : [] })
+
+const dates = records.map((r) => r.approved_on).filter((d): d is string => !!d).sort()
+const YEARS = [...new Set(dates.map(yearOf))].reverse()
+const topicCounts = new Map<string, number>()
+for (const r of records) topicCounts.set(topicOf(r), (topicCounts.get(topicOf(r)) ?? 0) + 1)
+const TOPICS = [...topicCounts.keys()].filter(Boolean)
+  .sort((a, b) => Number(a === OTHER) - Number(b === OTHER) || topicCounts.get(b)! - topicCounts.get(a)!)
+
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+const haystack = new Map(records.map((r) => [r, norm([
+  kindOf(r), r.number, titleOf(r), r.title, topicOf(r), ...r.authors, ...r.coauthors,
+].join(' '))]))
+const fuse = new Fuse(records, { keys: ['number', 'title', { name: 'plain', getFn: titleOf }], threshold: 0.3, ignoreLocation: true, minMatchCharLength: 2 })
 
-const records = [...legislation].sort((a, b) =>
-  (b.approved_on ?? '').localeCompare(a.approved_on ?? '') || b.municipal_record_id - a.municipal_record_id)
-const haystack = new Map(records.map((r) => [r, norm(r.number + ' ' + r.title)]))
-const fuse = new Fuse(records, { keys: ['number', 'title'], threshold: 0.3, ignoreLocation: true, minMatchCharLength: 2 })
-
-/** Every word must appear in the number or title; fall back to fuzzy matching for typos. */
-function search(q: string): Set<Legislation> | null {
+/** Every word must appear in the record; fall back to fuzzy matching for typos. */
+function search(q: string): Legislation[] {
   const words = norm(q).split(' ').filter(Boolean)
-  if (!words.length) return null
+  if (!words.length) return records
   const exact = records.filter((r) => words.every((w) => haystack.get(r)!.includes(w)))
-  if (exact.length) return new Set(exact)
-  return new Set(fuse.search(q).map((h) => h.item))
+  if (exact.length) return exact
+  const close = new Set(fuse.search(q).map((h) => h.item))
+  return records.filter((r) => close.has(r))
 }
 
-const typeOptions = [...new Set(records.map((r) => typeName(r.type)))].sort()
-const yearOptions = [...new Set(records.map((r) => yearOf(r.approved_on)).filter(Boolean))].sort().reverse()
-const dates = records.map((r) => r.approved_on).filter(Boolean).sort() as string[]
-const coverage = dates.length ? `approved ${fmtDate(dates[0])} to ${fmtDate(dates[dates.length - 1])}` : NOT_LISTED
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthOf = (r: Legislation) => (r.approved_on ? MONTH.format(new Date(r.approved_on.slice(0, 10) + 'T00:00:00Z')) : 'No date listed')
 
-const people = (xs: string[]) => xs.map(nameCase).join(', ')
+function byMonth(rows: Legislation[]) {
+  const groups: { month: string; rows: Legislation[] }[] = []
+  for (const r of rows) {
+    const month = monthOf(r)
+    const last = groups[groups.length - 1]
+    if (last?.month === month) last.rows.push(r)
+    else groups.push({ month, rows: [r] })
+  }
+  return groups
+}
+
+type Option = { value: string; label: string; count: number }
 
 export default function Ordinances() {
-  const rv = useReveal()
   const [params] = useSearchParams()
-  const [q, setQ] = useState(() => params.get('q') ?? '')
-  const [type, setType] = useState('')
+  const linked = params.get('q') ?? ''
+  const [q, setQ] = useState(linked)
+  const [kind, setKind] = useState<Kind>('all')
   const [year, setYear] = useState('')
+  const [topic, setTopic] = useState('')
   const [limit, setLimit] = useState(PAGE)
-  const [open, setOpen] = useState<Record<number, boolean>>({})
-
-  const matches = useMemo(() => {
-    const hits = search(q)
-    return records.filter((r) =>
-      (!type || typeName(r.type) === type) && (!year || yearOf(r.approved_on) === year) && (!hits || hits.has(r)))
-  }, [q, type, year])
-
-  const field = (label: string, val: string | null | undefined) =>
-    ({ label, value: val ? val : NOT_LISTED, color: val ? '#0F1B2D' : '#4A5A70' })
-
-  const rows = matches.slice(0, limit).map((r) => {
-    const id = r.municipal_record_id
-    const isOpen = !!open[id]
-    const authors = people(r.authors), coauthors = people(r.coauthors)
-    const tags = r.tags_as_listed ? [r.tags_as_listed] : []
-    return {
-      type: typeLabel(r.type, r.number), no: r.number, title: r.title,
-      date: fmtDate(r.approved_on), hasDate: !!r.approved_on, noDate: !r.approved_on,
-      tags,
-      people: authors ? 'Author: ' + authors + (coauthors ? ' · Co-authors: ' + coauthors : '') : '',
-      hasPeople: !!authors,
-      hasDoc: !!r.document_url, docUrl: r.document_url,
-      canRequest: !!r.request_copy_url, requestUrl: r.request_copy_url,
-      sourceUrl: r.source_url, checkedOn: fmtDate(r.checked_on),
-      isOpen, expanded: isOpen, toggleLabel: isOpen ? 'Hide details' : 'View details',
-      toggle: () => setOpen((o) => ({ ...o, [id]: !o[id] })),
-      fields: [
-        field('Type and number', typeName(r.type) + ' ' + r.number),
-        field('Approval date', r.approved_on && fmtDate(r.approved_on)),
-        field('Authors', authors),
-        field('Co-authors', coauthors),
-        field('Tags', tags.join(', ')),
-        field('Document', r.document_url ? 'File posted' : 'By request'),
-        field('Municipal record ID', String(id)),
-      ],
-    }
+  // A link from another page that finds one record opens it.
+  const [open, setOpen] = useState<number | null>(() => {
+    const hits = linked ? search(linked) : []
+    return hits.length === 1 ? hits[0].municipal_record_id : null
   })
+  const [target, setTarget] = useState<number | null>(null)
 
-  const reset = () => setLimit(PAGE)
-  const remaining = matches.length - rows.length
-  const v = {
-    rv, q, type, year, typeOptions, yearOptions, rows, coverage,
-    setQ: (e: ChangeEvent<HTMLInputElement>) => { setQ(e.target.value); reset() },
-    setType: (e: ChangeEvent<HTMLSelectElement>) => { setType(e.target.value); reset() },
-    setYear: (e: ChangeEvent<HTMLSelectElement>) => { setYear(e.target.value); reset() },
-    clear: () => { setQ(''); setType(''); setYear(''); reset() },
-    filtered: !!(q.trim() || type || year),
-    empty: matches.length === 0,
-    resultText: plural(matches.length, 'record') + (remaining > 0 ? `, showing ${rows.length}` : ''),
-    hasMore: remaining > 0,
-    moreLabel: `Show ${Math.min(PAGE, remaining)} more`,
-    showMore: () => setLimit((n) => n + PAGE),
-    contactPage: records.find((r) => r.request_copy_url)?.request_copy_url ?? 'https://www.lumbanlaguna.com/contact',
-    ordinanceSource: records.find((r) => r.type === 'ordinance')?.source_url,
-    resolutionSource: records.find((r) => r.type === 'resolution')?.source_url,
-    checkedOn: fmtDate(SNAPSHOT_CHECKED_ON),
-  }
+  const found = useMemo(() => search(q).filter((r) => kind === 'all' || r.type === kind), [q, kind])
+  const inYear = (r: Legislation, y: string) => !y || yearOf(r.approved_on) === y
+  const inTopic = (r: Legislation, t: string) => !t || topicOf(r) === t
+  const matches = found.filter((r) => inYear(r, year) && inTopic(r, topic))
+  const filtered = !!(q.trim() || year || topic)
+
+  const years: Option[] = ['', ...YEARS].map((y) => ({ value: y, label: y || 'All years', count: found.filter((r) => inYear(r, y) && inTopic(r, topic)).length }))
+  const topics: Option[] = ['', ...TOPICS].map((t) => ({ value: t, label: t || 'All topics', count: found.filter((r) => inYear(r, year) && inTopic(r, t)).length }))
+    .filter((o) => o.count > 0 || o.value === topic || !o.value)
+
+  const change = (apply: () => void) => { apply(); setLimit(PAGE) }
+  const clear = () => change(() => { setQ(''); setYear(''); setTopic('') })
+  const showLaw = (id: number) => { change(() => setKind('ordinance')); setOpen(id); setTarget(id) }
+
+  useEffect(() => {
+    if (target === null) return
+    const t = setTimeout(() => {
+      const row = document.getElementById(`record-${target}`)
+      if (row) {
+        // Focus first: the smoother centres whatever gets focus, and the scroll below then has the last word.
+        row.querySelector('button')?.focus({ preventScroll: true })
+        requestAnimationFrame(() => scrollToElement(row))
+      }
+      setTarget(null)
+    }, 180)
+    return () => clearTimeout(t)
+  }, [target])
 
   return (
-    <Layout pageBg="#F6F8FB">
-      <Body v={v} />
+    <Layout pageBg="#FFFFFF" footerTop="#EEF4FD">
+      <PageHero
+        crumb="Ordinances" title="Ordinances and resolutions"
+        lead={`Everything the Sangguniang Bayan has passed since January ${YEARS[YEARS.length - 1]}, searchable in one place.`}
+        aside={<SearchField id="legSearch" label="Search by topic, place, councilor or number" value={q} onChange={(value) => change(() => setQ(value))} placeholder="Try “Rizal Street” or “scholarship”" />}
+        tabsLabel="Kind of record"
+        tabs={KINDS.map((k) => ({ ...k, selected: kind === k.id, pick: () => change(() => setKind(k.id)) }))}
+      />
+
+      {kind === 'all' && !filtered ? (
+        <section aria-labelledby="dailyTitle" className="sec">
+          <div className="sec-inner daily">
+            <h2 id="dailyTitle">Local laws that touch daily life</h2>
+            <div className="grid-4">
+              {DAILY_LIFE.map((law) => (
+                <button key={law.id} type="button" onClick={() => showLaw(law.id)}>
+                  <strong>{law.title}</strong>
+                  <span>{law.text}</span>
+                  <small>{kindOf(law.record)} {shortNumber(law.record)}, {fmtDate(law.record.approved_on)}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section aria-label="Records" className="sec-mist">
+        <div className="records">
+          <div className="record-filters">
+            <FilterList label="Year" options={years} value={year} onPick={(v) => change(() => setYear(v))} />
+            <FilterList label="Topic" options={topics} value={topic} onPick={(v) => change(() => setTopic(v))} />
+            <p className="fine">Topics come from the municipal catalog. {topicCounts.get('') ?? 0} records have none.</p>
+          </div>
+          <div className="record-selects">
+            <FilterSelect id="legYear" label="Year" options={years} value={year} onPick={(v) => change(() => setYear(v))} />
+            <FilterSelect id="legTopic" label="Topic" options={topics} value={topic} onPick={(v) => change(() => setTopic(v))} />
+          </div>
+          <div className="record-list">
+            <div className="record-count">
+              <p aria-live="polite"><strong>{plural(matches.length, kind === 'all' ? 'record' : kind)}</strong>{filtered ? ' found' : ', newest first'}</p>
+              {filtered ? <button type="button" className="text-btn" onClick={clear}>Clear search and filters</button> : null}
+            </div>
+            {byMonth(matches.slice(0, limit)).map((g) => (
+              <div key={g.month}>
+                <h2>{g.month}</h2>
+                {g.rows.map((r) => (
+                  <Record key={r.municipal_record_id} record={r} open={open === r.municipal_record_id}
+                    onToggle={() => setOpen((id) => (id === r.municipal_record_id ? null : r.municipal_record_id))} />
+                ))}
+              </div>
+            ))}
+            {matches.length === 0 ? <p className="record-none">Nothing matches that search. Try a shorter word, or the Filipino term, since many official titles are in Filipino.</p> : null}
+            {matches.length > limit ? <button type="button" className="line-btn" onClick={() => setLimit((n) => n + PAGE)}>Show {Math.min(PAGE, matches.length - limit)} more</button> : null}
+            <p className="fine">
+              Volunteers write the short titles, which are not legal text. Records without one show the official title.
+              Covers {fmtDate(dates[0])} to {fmtDate(dates[dates.length - 1])}. Source: lumbanlaguna.com, checked {fmtDate(SNAPSHOT_CHECKED_ON)}.
+              {officialsCredit ? ` Portraits: ${officialsCredit}.` : ''}
+            </p>
+          </div>
+        </div>
+      </section>
     </Layout>
   )
 }
 
-// Markup ported from design/pages/ordinances.dc.html
-function Body({ v }: { v: any }) {
-  return (<>
-<section style={{ position: "relative", overflow: "hidden", background: "#0B3F8F", color: "#FFFFFF" }}>
-<img src="/photos/pagsanjan-river.jpg" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }} />
-<div aria-hidden="true" style={{ position: "absolute", inset: "0", background: "linear-gradient(90deg, rgba(8,40,96,0.94) 0%, rgba(8,40,96,0.82) 45%, rgba(8,40,96,0.5) 100%)" }}></div>
-<span style={{ position: "absolute", right: "24px", bottom: "12px", fontSize: "11px", color: "rgba(255,255,255,0.8)" }}>Photo: Ralff Nestor Nacor, CC BY-SA 4.0, via Wikimedia Commons</span>
-<div style={{ position: "relative", maxWidth: "1200px", margin: "0 auto", padding: "40px 24px 48px", display: "flex", flexDirection: "column", gap: "16px" }}>
-<nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ opacity: v.rv.h0.o, transform: `translateY(${v.rv.h0.y}px)`, transitionDelay: "0ms", fontSize: "14px", color: "#DCE6F5" }}><a href="/" style={{ color: "#FFFFFF" }}>Home</a> <span aria-hidden="true">/</span>{" "}Ordinances and resolutions</nav>
-<h1 className="reveal" data-rv="h1" style={{ opacity: v.rv.h1.o, transform: `translateY(${v.rv.h1.y}px)`, transitionDelay: "0ms", margin: "0", fontSize: "44px", fontWeight: "700", letterSpacing: "-0.02em" }}>Ordinances and resolutions</h1>
-<p className="reveal" data-rv="h2" style={{ opacity: v.rv.h2.o, transform: `translateY(${v.rv.h2.y}px)`, transitionDelay: "0ms", margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#DCE6F5", maxWidth: "700px" }}>Measures passed by the Sangguniang Bayan of Lumban, as the municipality lists them. Copies are available on request.</p>
-<div className="reveal" role="search" data-rv="h3" style={{ opacity: v.rv.h3.o, transform: `translateY(${v.rv.h3.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", gap: "8px", background: "#FFFFFF", padding: "8px", borderRadius: "14px", maxWidth: "900px" }}>
-<label htmlFor="legSearch" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search by number or title</label>
-<div style={{ flex: "1 1 260px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="legSearch" type="search" value={v.q} onChange={v.setQ} placeholder="Search by number or title" style={{ flex: "1", minWidth: "0", border: "0", outline: "none", font: "inherit", fontSize: "16px", color: "#0F1B2D", padding: "12px 0", background: "transparent" }} /></div>
-<label htmlFor="legType" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by type</label>
-<select id="legType" value={v.type} onChange={v.setType} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All types</option>{(v.typeOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-<label htmlFor="legYear" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by year</label>
-<select id="legYear" value={v.year} onChange={v.setYear} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All years</option>{(v.yearOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-</div>
-</div>
-</section>
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "40px 24px 72px", display: "flex", flexWrap: "wrap", gap: "32px", alignItems: "flex-start" }}>
-<div className="reveal" data-rv="b0" style={{ opacity: v.rv.b0.o, transform: `translateY(${v.rv.b0.y}px)`, transitionDelay: "0ms", flex: "999 1 600px", minWidth: "0", display: "flex", flexDirection: "column", gap: "16px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px 16px", minHeight: "40px" }}><span aria-live="polite" style={{ fontSize: "15px", color: "#4A5A70" }}>{v.resultText}</span>{v.filtered ? (<><button type="button" onClick={v.clear} style={{ font: "inherit", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", background: "transparent", border: "0", cursor: "pointer", minHeight: "40px", padding: "0 4px" }}>Clear filters</button></>) : null}</div>
-{v.empty ? (<><div style={{ background: "#FFFFFF", border: "2px dashed #C9D6EA", borderRadius: "16px", padding: "40px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center" }}><span style={{ fontSize: "20px", fontWeight: "700" }}>No matching records</span><span style={{ fontSize: "15px", color: "#4A5A70" }}>Try a different word, year or filter.</span><button type="button" onClick={v.clear} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none", border: "0", cursor: "pointer", fontFamily: "inherit" }}>Clear filters</button></div></>) : null}
-{(v.rows || []).map((r: any, i_r: number) => (<Fragment key={i_r}>
-<article className="card" style={{ background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "6px 10px", alignItems: "center" }}>
-<span style={{ fontSize: "13px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px" }}>{r.type}{" "}{r.no}</span>
-{r.hasDate ? (<><span style={{ fontSize: "13px", color: "#4A5A70" }}>{"Approved "}{r.date}</span></>) : null}
-{r.noDate ? (<><span style={{ fontSize: "13px", color: "#4A5A70" }}>Approval date not listed</span></>) : null}
-{(r.tags || []).map((t: any, i_t: number) => (<Fragment key={i_t}><span style={{ fontSize: "11px", fontWeight: "700", letterSpacing: "0.06em", textTransform: "uppercase", color: "#4A5A70", border: "1px solid #DCE4EF", borderRadius: "999px", padding: "2px 8px" }}>{t}</span></Fragment>))}
-</div>
-<h2 style={{ margin: "0", fontSize: "18px", fontWeight: "700", lineHeight: "1.4" }}>{r.title}</h2>
-{r.hasPeople ? (<><span style={{ fontSize: "14px", color: "#4A5A70" }}>{r.people}</span></>) : null}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-<button type="button" onClick={r.toggle} aria-expanded={r.expanded} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>{r.toggleLabel}</button>
-{r.hasDoc ? (<><a href={r.docUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>Open document{" "}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a></>) : null}
-{r.canRequest ? (<><a href={r.requestUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>Request a copy</a></>) : null}
-</div>
-{r.isOpen ? (<><dl style={{ margin: "4px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px 20px", padding: "16px", borderRadius: "12px", background: "#F6F8FB" }}>{(r.fields || []).map((f: any, i_f: number) => (<Fragment key={i_f}><div style={{ display: "flex", flexDirection: "column", gap: "3px" }}><dt style={{ fontSize: "12px", fontWeight: "700", color: "#4A5A70", textTransform: "uppercase", letterSpacing: "0.05em" }}>{f.label}</dt><dd style={{ margin: "0", fontSize: "15px", lineHeight: "1.45", color: f.color }}>{f.value}</dd></div></Fragment>))}<div style={{ display: "flex", flexDirection: "column", gap: "3px" }}><dt style={{ fontSize: "12px", fontWeight: "700", color: "#4A5A70", textTransform: "uppercase", letterSpacing: "0.05em" }}>Source</dt><dd style={{ margin: "0", fontSize: "15px", lineHeight: "1.45" }}><a href={r.sourceUrl} style={{ fontWeight: "700", textDecoration: "none" }}>View source</a>{" · checked "}{r.checkedOn}</dd></div></dl></>) : null}
-</article>
-</Fragment>))}
-{v.hasMore ? (<><button type="button" onClick={v.showMore} style={{ alignSelf: "center", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "44px", padding: "0 18px", borderRadius: "10px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "15px", fontWeight: "700", cursor: "pointer", fontFamily: "inherit" }}>{v.moreLabel}</button></>) : null}
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{"Titles, numbers, dates, authors and tags as the municipality lists them. Coverage: "}{v.coverage}.</p>
-</div>
-<aside style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: "16px" }}>
-<div className="reveal" data-rv="b1" style={{ opacity: v.rv.b1.o, transform: `translateY(${v.rv.b1.y}px)`, transitionDelay: "0ms", background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>How to get a copy</span>
-<p style={{ margin: "0", fontSize: "15px", lineHeight: "1.6", color: "#2A3A50" }}>The municipality has not posted the files yet. Use{" "}<strong>Request a copy</strong>{" "}to reach its general contact page. When a direct file exists,{" "}<strong>Open document</strong>{" "}appears instead.</p>
-<a href={v.contactPage} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none", border: "0", cursor: "pointer", fontFamily: "inherit" }}>Contact the municipality</a>
-</div>
-<div className="reveal" data-rv="b2" style={{ opacity: v.rv.b2.o, transform: `translateY(${v.rv.b2.y}px)`, transitionDelay: "120ms", background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<span style={{ fontSize: "16px", fontWeight: "700" }}>Source</span>
-<span style={{ fontSize: "14px", lineHeight: "1.6", color: "#4A5A70" }}>{"Sangguniang Bayan listings on lumbanlaguna.com, "}{v.coverage}{". BetterLumban last checked the source on "}{v.checkedOn}.</span>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px" }}><a href={v.ordinanceSource} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>Ordinances</a><a href={v.resolutionSource} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>Resolutions</a></span>
-</div>
-<div className="reveal" data-rv="b3" style={{ opacity: v.rv.b3.o, transform: `translateY(${v.rv.b3.y}px)`, transitionDelay: "240ms", background: "#EEF4FD", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px", borderColor: "#EEF4FD" }}>
-<span style={{ fontSize: "16px", fontWeight: "700" }}>Who wrote these?</span>
-<span style={{ fontSize: "14px", lineHeight: "1.6", color: "#4A5A70" }}>See the councilors and their committees.</span>
-<a href="/government#officials" style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>Sangguniang Bayan members</a>
-</div>
-</aside>
-</div>
+function Record({ record: r, open, onToggle }: { record: Legislation; open: boolean; onToggle: () => void }) {
+  const id = `record-${r.municipal_record_id}`
+  const title = titleOf(r)
+  const topic = topicOf(r)
+  const people = [...r.authors.map((name) => ({ name, role: 'Author' })), ...r.coauthors.map((name) => ({ name, role: 'Co-author' }))]
+  const byline = people.length ? authorName(people[0].name) + (people.length > 1 ? ` and ${people.length - 1} more` : '') : ''
+  return (
+    <article className="record" id={id}>
+      <button type="button" aria-expanded={open} aria-controls={`${id}-more`} onClick={onToggle}>
+        <span className="record-no">{kindOf(r)} {shortNumber(r)}</span>
+        <span className="record-text">
+          <span className={open || title.length < SHORT_TITLE ? 'record-title' : 'record-title is-cut'}>{title}</span>
+          <span className="record-meta">{[r.approved_on && fmtDate(r.approved_on), byline, topic !== OTHER && topic].filter(Boolean).join(' · ')}</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {open ? (
+        <div className="record-more" id={`${id}-more`}>
+          <div><h3>Official title</h3><p>{r.title}</p></div>
+          {people.length ? (
+            <ul>
+              {people.map((p) => {
+                const photo = officialPhoto(authorKey(p.name))
+                return (
+                  <li key={p.name}>
+                    {photo ? <img src={photo.src} alt="" loading="lazy" /> : null}
+                    <span>{p.role}<strong>{authorName(p.name)}</strong></span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+          <div className="record-links">
+            <a className="solid-btn" href={r.document_url ?? r.request_copy_url ?? CONTACT_URL}>{r.document_url ? 'Open the document' : 'Request a copy'}</a>
+            <a href={r.source_url}>See the official listing</a>
+          </div>
+          <p className="fine">Listed as {r.number}.{r.document_url ? '' : ' The municipal website has not posted the document itself.'}</p>
+        </div>
+      ) : null}
+    </article>
+  )
+}
 
-  </>)
+type FilterProps = { label: string; options: Option[]; value: string; onPick: (value: string) => void }
+
+function FilterList({ label, options, value, onPick }: FilterProps) {
+  return (
+    <div role="group" aria-label={label}>
+      <strong>{label}</strong>
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onPick(o.value)}><span>{o.label}</span><span>{o.count}</span></button>
+      ))}
+    </div>
+  )
+}
+
+function FilterSelect({ id, label, options, value, onPick }: FilterProps & { id: string }) {
+  return (
+    <label htmlFor={id}>{label}
+      <select id={id} value={value} onChange={(e) => onPick(e.target.value)}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label} ({o.count})</option>)}
+      </select>
+    </label>
+  )
 }

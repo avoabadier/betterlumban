@@ -71,7 +71,8 @@ export type ProcurementAward = {
 export type Program = {
   year: number; title: string; scope: string; evidence: string; municipal_record_id?: number
   document_number?: string; source_url: string; service_url?: string; checked_on: string
-  planned_amount_php?: string; appropriated_amount_php?: string; proposed_amount_php?: string
+  plain_title: string; plain_summary: string
+  grant_per_semester_php?: string; planned_amount_php?: string; appropriated_amount_php?: string; proposed_amount_php?: string
 }
 
 export type GuideRequirement = { item: string; where_to_get?: string; when?: string }

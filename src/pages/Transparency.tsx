@@ -1,350 +1,337 @@
-import { Fragment, useMemo, useState, type ChangeEvent } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Fuse from 'fuse.js'
+import projectTitles from '../../data/project-titles.json'
 import Layout from '../components/Layout'
-import { useReveal } from '../lib/motion'
-import { dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs, SNAPSHOT_CHECKED_ON } from '../lib/data'
-import { fmtDate, fmtPhp, NOT_LISTED, plural, yearOf } from '../lib/format'
+import PageHero from '../components/PageHero'
+import SearchField from '../components/SearchField'
+import {
+  dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs, SNAPSHOT_CHECKED_ON,
+  type BudgetItem, type DpwhProject, type Program,
+} from '../lib/data'
+import { fmtDate, fmtPhp, fmtPhpShort, listingCase, NOT_LISTED, plural, yearOf } from '../lib/format'
 
 const LTP_URL = 'https://lovethephilippines.com/data'
+const CONTACT_URL = 'https://www.lumbanlaguna.com/contact'
 type Tab = 'budget' | 'projects' | 'awards'
-const TABS: [Tab, string][] = [['budget', 'Budget and finances'], ['projects', 'Projects and programs'], ['awards', 'Procurement awards']]
 
-const field = (label: string, val: string | null | undefined) =>
-  ({ label, value: val ? val : NOT_LISTED, color: val ? '#0F1B2D' : '#4A5A70' })
-const uniqDesc = (xs: (string | number)[]) => [...new Set(xs.map(String))].sort().reverse()
+/** Whole pesos when the source gives no centavos, otherwise exactly as supplied. */
+const pesos = (s: string | null | undefined) => fmtPhp(s?.replace(/\.00$/, ''))
+const percent = (part: number, whole: number) => Math.round((part / whole) * 100)
 
-/* ---------- Budget and finances ---------- */
+/* ---------- Budget ---------- */
 
-type Figure = {
-  id: string; fy: number; label: string; amount: string; represents: string; precision: string | null
-  source: string; sourceUrl: string; fields: ReturnType<typeof field>[]
+const isGeneralFund = (b: BudgetItem) => b.label === 'General Fund annual budget'
+const generalFund = municipalBudget.filter(isGeneralFund).sort((a, b) => b.fiscal_year - a.fiscal_year)
+const newest = generalFund[0]
+const oldest = generalFund[generalFund.length - 1]
+const growth = percent(Number(newest.amount_php) - Number(oldest.amount_php), Number(oldest.amount_php))
+const fundPeak = Math.max(...generalFund.map((b) => Number(b.amount_php)))
+const fundYears = Array.from({ length: newest.fiscal_year - oldest.fiscal_year + 1 }, (_, i) => newest.fiscal_year - i)
+
+const otherBudgets = municipalBudget.filter((b) => !isGeneralFund(b))
+  .sort((a, b) => b.fiscal_year - a.fiscal_year || Number(b.amount_php) - Number(a.amount_php))
+const BUDGET_NAMES: Record<string, string> = {
+  '20% Development Fund programs, projects and activities': 'Projects under the 20% Development Fund',
+  'Local economic enterprises annual budget': 'Local economic enterprises',
+  'Gender and Development plan budget': 'Gender and Development plan',
+  'Supplemental budget No. 1': 'Supplemental Budget No. 1',
+  'Supplemental Annual Investment Plan funded by economic enterprise savings': 'Extra investment plan from economic enterprise savings',
+  'Supplemental investment plan funded by savings': 'Extra investment plan from savings',
+  'Disaster preparedness supplemental budget': 'Extra budget for disaster preparedness',
+}
+/** "RESOLUTION NO. 153-A, S. 2026" -> ["153-A", "2026"] */
+const resolutionOf = (b: BudgetItem) => [/\d+(-[A-Z])?/.exec(b.number)?.[0] ?? b.number, /20\d\d/.exec(b.number)?.[0] ?? '']
+function ResolutionLink({ item, long = false }: { item: BudgetItem; long?: boolean }) {
+  const [no, year] = resolutionOf(item)
+  return long ? <a href={item.source_url}>Resolution {no} of {year}</a> : <><a href={item.source_url}>Resolution {no}</a> of {year}</>
 }
 
-const budgetFigures: Figure[] = [
-  ...municipalBudget.map((b, i): Figure => ({
-    id: 'mb' + i, fy: b.fiscal_year, label: b.label, amount: b.amount_php,
-    represents: /investment plan/i.test(b.label)
-      ? 'Investment-plan amount named in a municipal resolution title. Not confirmation that it was spent.'
-      : 'Amount named in the title of a municipal resolution.',
-    precision: null,
-    source: `${b.number}, ${b.evidence}`,
-    sourceUrl: b.source_url,
-    fields: [
-      field('Fiscal year', 'FY ' + b.fiscal_year), field(b.label, fmtPhp(b.amount_php)),
-      field('Resolution', b.number), field('Approval date as listed', fmtDate(b.approved_on_as_listed)),
-      field('Municipal record ID', b.municipal_record_ids.join(', ')), field('Evidence', b.evidence),
-      field('Note', b.notes), field('Checked', fmtDate(b.checked_on)),
-    ],
-  })),
-  ...fiscalReports.map((f, i): Figure => ({
-    id: 'fr' + i, fy: f.fiscal_year, label: f.label, amount: f.amount_php,
-    represents: `Reported fiscal figure from the ${f.original_publication}.`,
-    precision: f.reported_precision_php > 1 ? `Reported to the nearest ${fmtPhp(String(f.reported_precision_php))}` : 'Secondary source',
-    source: f.source_publisher,
-    sourceUrl: f.source_url,
-    fields: [
-      field('Fiscal year', 'FY ' + f.fiscal_year), field(f.label, fmtPhp(f.amount_php)),
-      field('Original publication', f.original_publication), field('Publisher', f.source_publisher),
-      field('Precision', f.reported_precision_php > 1 ? `Nearest ${fmtPhp(String(f.reported_precision_php))}` : 'To the peso'),
-      field('Verification', f.verification), field('Checked', fmtDate(f.checked_on)),
-    ],
-  })),
-].sort((a, b) => b.fy - a.fy)
+const fiscal = (label: string) => fiscalReports.find((f) => f.label === label)!
+const income = fiscal('Annual regular income')
+const allotment = fiscal('National Tax Allotment')
+const localRevenue = fiscal('Locally sourced revenue')
+const spending = fiscal('Total operating expenditure')
+const allotmentShare = percent(Number(allotment.amount_php), Number(income.amount_php))
+const otherIncome = String(Number(income.amount_php) - Number(allotment.amount_php))
+const millions = (s: string) => `${fmtPhpShort(s).replace(/M$/, '')} million`
 
-/* ---------- Projects and programs ---------- */
+/* ---------- Projects ---------- */
 
-const STATUS_COLORS: Record<string, [string, string]> = {
-  'On-Going': ['#EEF4FD', '#0B3F8F'], Completed: ['#E7F5EC', '#1E6B3A'], 'For Procurement': ['#F1F4F8', '#4A5A70'],
-}
+const projectTitle = new Map(projectTitles.map((t) => [t.dpwh_contract_id, t.plain_title]))
+const STATUS_NAMES: Record<string, string> = { 'On-Going': 'Ongoing', 'For Procurement': 'For procurement' }
+const statusOf = (p: DpwhProject) => STATUS_NAMES[p.status_in_snapshot] ?? p.status_in_snapshot
+const STATUSES = ['Ongoing', 'For procurement', 'Completed']
+const projects = [...dpwhProjects].sort((a, b) =>
+  STATUSES.indexOf(statusOf(a)) - STATUSES.indexOf(statusOf(b))
+  || b.infrastructure_year - a.infrastructure_year
+  || (b.physical_progress_pct ?? 0) - (a.physical_progress_pct ?? 0))
 
-const dpwh = [...dpwhProjects].sort((a, b) => b.infrastructure_year - a.infrastructure_year || a.dpwh_contract_id.localeCompare(b.dpwh_contract_id))
-const dpwhYears = dpwh.map((p) => p.infrastructure_year)
-const dpwhCoverage = `${Math.min(...dpwhYears)}–${Math.max(...dpwhYears)}`
+const AMOUNT_NOTES: [keyof Program, string][] = [
+  ['grant_per_semester_php', 'per student, per semester'], ['planned_amount_php', 'planned'], ['appropriated_amount_php', 'set aside'], ['proposed_amount_php', 'proposed'],
+]
 
-function programAmount(g: (typeof programs)[number]): [string, string] | null {
-  if (g.planned_amount_php) return ['Planned amount', g.planned_amount_php]
-  if (g.appropriated_amount_php) return ['Appropriated amount', g.appropriated_amount_php]
-  if (g.proposed_amount_php) return ['Proposed amount', g.proposed_amount_php]
-  return null
-}
+/* ---------- Contracts ---------- */
 
-/* ---------- Procurement awards ---------- */
+const CATEGORY_NAMES: Record<string, string> = { 'Other construction': 'Construction', 'Other repair': 'Repairs' }
+const awards = [...procurementAwards].sort((a, b) => b.awarded_on.localeCompare(a.awarded_on)).map((a) => ({
+  ...a,
+  name: a.title === a.title.toUpperCase() ? listingCase(a.title) : a.title,
+  supplier: a.supplier_as_listed ? listingCase(a.supplier_as_listed) : NOT_LISTED,
+  category: CATEGORY_NAMES[a.classification_as_listed] ?? a.classification_as_listed,
+}))
+type Award = (typeof awards)[number]
+/** Added up in centavos, so the total stays exact. */
+const sum = (rows: Award[]) => (rows.reduce((n, a) => n + Math.round(Number(a.award_amount_php) * 100), 0) / 100).toFixed(2)
+const CATEGORIES = [...new Set(awards.map((a) => a.category))]
+  .sort((a, b) => Number(sum(awards.filter((x) => x.category === b))) - Number(sum(awards.filter((x) => x.category === a))))
+const AWARD_YEARS = [...new Set(awards.map((a) => yearOf(a.awarded_on)))]
+const FIRST_AWARDS = 12
+const LONG_MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthOf = (d: string) => LONG_MONTH.format(new Date(d + 'T00:00:00Z'))
 
-const awards = [...procurementAwards].sort((a, b) => b.awarded_on.localeCompare(a.awarded_on))
-const awardDates = awards.map((a) => a.awarded_on).sort()
-const awardCoverage = `${fmtDate(awardDates[0])} to ${fmtDate(awardDates[awardDates.length - 1])}`
-const awardFuse = new Fuse(awards, { keys: ['title', 'supplier_as_listed', 'procuring_entity'], threshold: 0.3, ignoreLocation: true })
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-function searchAwards(q: string) {
+const awardFuse = new Fuse(awards, { keys: ['title', 'supplier_as_listed'], threshold: 0.3, ignoreLocation: true })
+/** Every word must appear in the title or supplier; fall back to fuzzy matching for typos. */
+function searchAwards(q: string): Award[] {
   const words = norm(q).split(' ').filter(Boolean)
-  if (!words.length) return null
-  const exact = awards.filter((a) => {
-    const h = norm(`${a.title} ${a.supplier_as_listed ?? ''} ${a.procuring_entity}`)
-    return words.every((w) => h.includes(w))
-  })
-  return new Set(exact.length ? exact : awardFuse.search(q).map((r) => r.item))
+  if (!words.length) return awards
+  const exact = awards.filter((a) => words.every((w) => norm(`${a.title} ${a.supplier_as_listed ?? ''}`).includes(w)))
+  if (exact.length) return exact
+  const close = new Set(awardFuse.search(q).map((h) => h.item))
+  return awards.filter((a) => close.has(a))
 }
 
 export default function Transparency() {
-  const rv = useReveal()
   const [params, setParams] = useSearchParams()
-  const tab = (TABS.find(([k]) => k === params.get('tab'))?.[0] ?? 'budget') as Tab
-  const [fy, setFy] = useState('')
-  const [py, setPy] = useState('')
-  const [aq, setAq] = useState('')
-  const [ay, setAy] = useState('')
-  const [ac, setAc] = useState('')
-  const [open, setOpen] = useState<Record<string, boolean>>({})
-
-  const opener = (id: string, openLabel: string) => {
-    const isOpen = !!open[id]
-    return { isOpen, expanded: isOpen, toggleLabel: isOpen ? 'Hide details' : openLabel, toggle: () => setOpen((o) => ({ ...o, [id]: !o[id] })) }
-  }
-
-  const budget = budgetFigures.filter((b) => !fy || String(b.fy) === fy).map((b) => ({
-    ...b, ...opener(b.id, 'View details'),
-    amountText: fmtPhp(b.amount), amountSize: '30px', amountColor: '#0F1B2D', hasPrecision: !!b.precision,
-  }))
-
-  const dpwhRows = dpwh.filter((p) => !py || String(p.infrastructure_year) === py).map((p) => {
-    const c = STATUS_COLORS[p.status_in_snapshot] ?? ['#F1F4F8', '#4A5A70']
-    const noContract = p.status_in_snapshot === 'For Procurement' && Number(p.contract_cost_php) === 0
-    const money = (label: string, val: string | null, missing = NOT_LISTED) =>
-      ({ label, value: val ? fmtPhp(val) : missing, color: val ? '#0F1B2D' : '#4A5A70' })
-    const later = p.official_award
-      ? `DPWH award disclosure lists an award on ${fmtDate(p.official_award.awarded_on)} to ${p.official_award.contractor} for ${fmtPhp(p.official_award.awarded_contract_price_php)}.`
-      : null
-    const extra = ([
-      ['Contractor', p.contractor], ['Funding', p.source_of_funds], ['Start date', p.start_date && fmtDate(p.start_date)],
-      ['Target completion', p.target_end_date && fmtDate(p.target_end_date)], ['Completion date', p.actual_end_date && fmtDate(p.actual_end_date)],
-      ['Later evidence', later], ['Note', p.note],
-    ] as [string, string | null][]).filter((x) => x[1]).map(([label, value]) => ({ label, value }))
-    return {
-      ...opener(p.dpwh_contract_id, 'View project'),
-      contractId: p.dpwh_contract_id, year: p.infrastructure_year, title: p.title,
-      status: p.status_in_snapshot, statusBg: c[0], statusFg: c[1],
-      snapshot: fmtDate(p.snapshot_retrieved_on),
-      progress: p.physical_progress_pct, hasProgress: p.physical_progress_pct != null, noProgress: p.physical_progress_pct == null,
-      money: [
-        noContract ? { label: 'Contract cost', value: 'No contract in snapshot', color: '#4A5A70' } : money('Contract cost', p.contract_cost_php),
-        money('Approved budget', p.approved_budget_php),
-      ],
-      extra,
-      sourceUrl: p.source_url,
-      fields: [
-        field('Contract ID', p.dpwh_contract_id), field('Year', String(p.infrastructure_year)),
-        field('Status in snapshot', p.status_in_snapshot),
-        field('Progress in snapshot', p.physical_progress_pct == null ? null : p.physical_progress_pct + '%'),
-        field('Snapshot date', fmtDate(p.snapshot_retrieved_on)), field('Type of work', p.type_of_work),
-        field('Contract cost', noContract ? null : p.contract_cost_php && fmtPhp(p.contract_cost_php)),
-        field('Approved budget', p.approved_budget_php && fmtPhp(p.approved_budget_php)),
-        field('Reported payments (as listed)', p.amount_paid_php_as_reported && fmtPhp(p.amount_paid_php_as_reported)),
-        field('Award date', p.award_date && fmtDate(p.award_date)), field('Contractor', p.contractor),
-        field('Program', p.program), field('Funding', p.source_of_funds),
-        field('Start date', p.start_date && fmtDate(p.start_date)), field('Target completion', p.target_end_date && fmtDate(p.target_end_date)),
-        field('Completion date', p.actual_end_date && fmtDate(p.actual_end_date)),
-        field('Later evidence', later), field('Checked', fmtDate(p.checked_on)),
-      ],
-    }
-  })
-
-  const programRows = programs.filter((g) => !py || String(g.year) === py).map((g, i) => {
-    const amt = programAmount(g)
-    return {
-      ...opener('g' + i, 'View program'),
-      year: g.year, title: g.title, scope: g.scope, evidence: g.evidence,
-      hasAmount: !!amt, amountLabel: amt?.[0], amountText: amt ? fmtPhp(amt[1]) : '',
-      hasService: !!g.service_url, serviceUrl: g.service_url, sourceUrl: g.source_url,
-      fields: [
-        field('Year', String(g.year)), field('Scope', g.scope), field('Evidence', g.evidence),
-        field(amt?.[0] ?? 'Amount', amt && fmtPhp(amt[1])), field('Document', g.document_number),
-        field('Municipal record ID', g.municipal_record_id != null ? String(g.municipal_record_id) : null),
-        field('Related service', g.service_url ? "In the Citizen's Charter" : null), field('Checked', fmtDate(g.checked_on)),
-      ],
-    }
-  })
-
-  const awardHits = useMemo(() => searchAwards(aq), [aq])
-  const awardRows = awards.filter((a) =>
-    (!ay || yearOf(a.awarded_on) === ay) && (!ac || a.classification_as_listed === ac) && (!awardHits || awardHits.has(a)),
-  ).map((a) => ({
-    title: a.title, entity: a.procuring_entity, date: fmtDate(a.awarded_on), amountText: fmtPhp(a.award_amount_php),
-    cls: a.classification_as_listed, supplierText: a.supplier_as_listed || NOT_LISTED,
-    supplierColor: a.supplier_as_listed ? '#0F1B2D' : '#4A5A70', sourceUrl: a.source_url,
-  }))
-
-  const pCount = dpwhRows.length + programRows.length
-  const v = {
-    rv,
-    tabs: TABS.map(([k, label]) => {
-      const on = tab === k
-      return {
-        label, selected: on, bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#0B3F8F' : '#FFFFFF',
-        border: on ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
-        pick: () => setParams(k === 'budget' ? {} : { tab: k }, { replace: true, preventScrollReset: true }),
-      }
-    }),
-    isBudget: tab === 'budget', isProjects: tab === 'projects', isAwards: tab === 'awards',
-    fy, py, aq, ay, ac,
-    fyOptions: uniqDesc(budgetFigures.map((b) => b.fy)),
-    pyOptions: uniqDesc([...dpwh.map((p) => p.infrastructure_year), ...programs.map((g) => g.year)]),
-    ayOptions: uniqDesc(awards.map((a) => yearOf(a.awarded_on))),
-    acOptions: [...new Set(awards.map((a) => a.classification_as_listed))].sort(),
-    setFy: (e: ChangeEvent<HTMLSelectElement>) => setFy(e.target.value),
-    setPy: (e: ChangeEvent<HTMLSelectElement>) => setPy(e.target.value),
-    setAq: (e: ChangeEvent<HTMLInputElement>) => setAq(e.target.value),
-    setAy: (e: ChangeEvent<HTMLSelectElement>) => setAy(e.target.value),
-    setAc: (e: ChangeEvent<HTMLSelectElement>) => setAc(e.target.value),
-    clearBudget: () => setFy(''),
-    clearProjects: () => setPy(''),
-    clearAwards: () => { setAq(''); setAy(''); setAc('') },
-    budget, budgetFiltered: !!fy, budgetEmpty: budget.length === 0, budgetText: plural(budget.length, 'figure'),
-    budgetFootnote: 'Figures are shown one by one because some describe overlapping funds or plans; they should not be added up. The overall FY 2025 budget and the signed budget schedules have not been found yet. Resolution figures come from the Sangguniang Bayan catalog on lumbanlaguna.com; reported fiscal figures are BLGF data as reported by TalaanPH.',
-    dpwh: dpwhRows, programs: programRows, hasDpwh: dpwhRows.length > 0, hasPrograms: programRows.length > 0,
-    projectsFiltered: !!py, projectsEmpty: pCount === 0,
-    projectsText: plural(dpwhRows.length, 'project') + ' · ' + plural(programRows.length, 'program'),
-    dpwhCoverage,
-    awards: awardRows, hasAwards: awardRows.length > 0, awardsFiltered: !!(aq.trim() || ay || ac),
-    awardsEmpty: awardRows.length === 0, awardsText: plural(awardRows.length, 'award'), awardCoverage,
-    ltpUrl: LTP_URL,
-    checkedOn: fmtDate(SNAPSHOT_CHECKED_ON),
-  }
+  const TABS: { id: Tab; label: string; figure: string; note: string }[] = [
+    { id: 'budget', label: 'Budget', figure: fmtPhpShort(newest.amount_php), note: `General Fund for ${newest.fiscal_year}` },
+    { id: 'projects', label: 'Projects', figure: String(projects.length), note: 'DPWH contracts in Lumban' },
+    { id: 'awards', label: 'Contracts', figure: fmtPhpShort(sum(awards)), note: `${awards.length} municipal awards since ${AWARD_YEARS[AWARD_YEARS.length - 1]}` },
+  ]
+  const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'budget'
 
   return (
-    <Layout pageBg="#F6F8FB">
-      <Body v={v} />
+    <Layout pageBg="#FFFFFF" footerTop="#0B3F8F">
+      <PageHero
+        crumb="Transparency" title="Where public money goes" tabsLabel="Section"
+        lead="The town’s budget, the national projects being built here, and what the municipality buys, with links to the sources."
+        tabs={TABS.map((t) => ({
+          ...t, selected: t.id === tab,
+          pick: () => setParams(t.id === 'budget' ? {} : { tab: t.id }, { replace: true, preventScrollReset: true }),
+        }))}
+      />
+      {tab === 'budget' ? <Budget /> : tab === 'projects' ? <Projects /> : <Contracts />}
+      <section className="ask-band">
+        <div>
+          <p><strong>Need the full document?</strong>Most of these documents are not posted online. You can ask the town hall for a copy.</p>
+          <a href={CONTACT_URL}>Contact the town hall</a>
+        </div>
+      </section>
     </Layout>
   )
 }
 
-// Markup ported from design/pages/transparency.dc.html
-function Body({ v }: { v: any }) {
-  return (<>
-<section style={{ position: "relative", overflow: "hidden", background: "#0B3F8F", color: "#FFFFFF" }}>
-<img src="/photos/lake-caliraya.jpg" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "center", display: "block" }} />
-<div aria-hidden="true" style={{ position: "absolute", inset: "0", background: "linear-gradient(90deg, rgba(8,40,96,0.94) 0%, rgba(8,40,96,0.82) 45%, rgba(8,40,96,0.5) 100%)" }}></div>
-<span style={{ position: "absolute", right: "24px", bottom: "12px", fontSize: "11px", color: "rgba(255,255,255,0.8)" }}>Photo: Judgefloro, CC0, via Wikimedia Commons</span>
-<div style={{ position: "relative", maxWidth: "1200px", margin: "0 auto", padding: "40px 24px 48px", display: "flex", flexDirection: "column", gap: "16px" }}>
-<nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ opacity: v.rv.h0.o, transform: `translateY(${v.rv.h0.y}px)`, transitionDelay: "0ms", fontSize: "14px", color: "#DCE6F5" }}><a href="/" style={{ color: "#FFFFFF" }}>Home</a> <span aria-hidden="true">/</span>{" "}Transparency</nav>
-<h1 className="reveal" data-rv="h1" style={{ opacity: v.rv.h1.o, transform: `translateY(${v.rv.h1.y}px)`, transitionDelay: "0ms", margin: "0", fontSize: "44px", fontWeight: "700", letterSpacing: "-0.02em" }}>Transparency</h1>
-<p className="reveal" data-rv="h2" style={{ opacity: v.rv.h2.o, transform: `translateY(${v.rv.h2.y}px)`, transitionDelay: "0ms", margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#DCE6F5", maxWidth: "700px" }}>Budgets and fiscal reports, public works and programs, and procurement awards. Every amount says what it is and where it came from.</p>
-<div className="reveal" role="tablist" aria-label="Transparency records" data-rv="h3" style={{ opacity: v.rv.h3.o, transform: `translateY(${v.rv.h3.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", gap: "8px" }}>
-{(v.tabs || []).map((t: any, i_t: number) => (<Fragment key={i_t}><button type="button" role="tab" aria-selected={t.selected} onClick={t.pick} style={{ font: "inherit", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 18px", borderRadius: "10px", cursor: "pointer", border: `1px solid ${t.border}`, background: t.bg, color: t.fg }}>{t.label}</button></Fragment>))}
-</div>
-</div>
-</section>
-<div className="reveal" data-rv="b0" style={{ opacity: v.rv.b0.o, transform: `translateY(${v.rv.b0.y}px)`, transitionDelay: "0ms", maxWidth: "1200px", margin: "0 auto", padding: "40px 24px 72px", display: "flex", flexDirection: "column", gap: "20px" }}>
+function Budget() {
+  return (
+    <>
+      <section aria-labelledby="fundTitle" className="sec">
+        <div className="sec-inner figure-split">
+          <div>
+            <h2 id="fundTitle">The town’s General Fund grew {growth}% from {oldest.fiscal_year} to {newest.fiscal_year}</h2>
+            <p>The General Fund pays for the everyday work of the municipal government. The council approved {pesos(newest.amount_php)} for {newest.fiscal_year}, up from {pesos(oldest.amount_php)} for {oldest.fiscal_year}.</p>
+            <p className="note">Taken from the titles of <ResolutionLink item={newest} long /> and <ResolutionLink item={oldest} long />. The full budget documents are not posted online.</p>
+          </div>
+          <ul className="bars" aria-label="General Fund budget by year">
+            {fundYears.map((year) => {
+              const item = generalFund.find((b) => b.fiscal_year === year)
+              return (
+                <li key={year}>
+                  <span className="bar-label"><strong>{year}</strong>{item ? <b>{pesos(item.amount_php)}</b> : <span>We have not found this figure yet</span>}</span>
+                  <span aria-hidden="true" className={item ? 'bar' : 'bar bar-empty'} style={item ? { width: `${(Number(item.amount_php) / fundPeak) * 100}%` } : undefined} />
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </section>
 
-{v.isBudget ? (<>
-<section role="tabpanel" aria-label="Budget and finances" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}><span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>Budget and finances</span><h2 style={{ margin: "0", fontSize: "28px", fontWeight: "700" }}>Budgets, reports and plans</h2>
-<p style={{ margin: "0", fontSize: "15px", color: "#4A5A70", maxWidth: "640px" }}>Approved budgets, reported fiscal figures and investment plans are different things. Each card names which one it is.</p></div>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", padding: "8px", borderRadius: "14px", background: "#FFFFFF", border: "1px solid #E3E9F2" }}><label htmlFor="fyFilter" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by fiscal year</label>
-<select id="fyFilter" value={v.fy} onChange={v.setFy} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All fiscal years</option>{(v.fyOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-</div>
-</div>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px 16px", minHeight: "40px" }}><span aria-live="polite" style={{ fontSize: "15px", color: "#4A5A70" }}>{v.budgetText}</span>{v.budgetFiltered ? (<><button type="button" onClick={v.clearBudget} style={{ font: "inherit", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", background: "transparent", border: "0", cursor: "pointer", minHeight: "40px", padding: "0 4px" }}>Clear filters</button></>) : null}</div>
-{v.budgetEmpty ? (<><div style={{ background: "#FFFFFF", border: "2px dashed #C9D6EA", borderRadius: "16px", padding: "40px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center" }}><span style={{ fontSize: "20px", fontWeight: "700" }}>No matching records</span><span style={{ fontSize: "15px", color: "#4A5A70" }}>Try a different word, year or filter.</span><button type="button" onClick={v.clearBudget} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none", border: "0", cursor: "pointer", fontFamily: "inherit" }}>Clear filters</button></div></>) : null}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "16px", alignItems: "start" }}>
-{(v.budget || []).map((b: any, i_b: number) => (<Fragment key={i_b}>
-<article className="card" style={{ background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}><span style={{ fontSize: "14px", fontWeight: "700", color: "#0B3F8F" }}>{b.label}</span><span style={{ fontSize: "13px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px" }}>{"FY "}{b.fy}</span></div>
-<span style={{ fontSize: b.amountSize, fontWeight: "700", letterSpacing: "-0.02em", color: b.amountColor, fontVariantNumeric: "tabular-nums" }}>{b.amountText}</span>
-<span style={{ fontSize: "14px", lineHeight: "1.5", color: "#4A5A70" }}>{b.represents}</span>
-{b.hasPrecision ? (<><span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", color: "#7A5418", background: "#FFF6E5", border: "1px solid #F0D49B", borderRadius: "999px", padding: "3px 10px" }}>{b.precision}</span></>) : null}
-<span style={{ fontSize: "13px", color: "#4A5A70" }}>{"Source: "}{b.source}</span>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}><button type="button" onClick={b.toggle} aria-expanded={b.expanded} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>{b.toggleLabel}</button><a href={b.sourceUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>View source</a></div>
-{b.isOpen ? (<><dl style={{ margin: "4px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px 20px", padding: "16px", borderRadius: "12px", background: "#F6F8FB" }}>{(b.fields || []).map((f: any, i_f: number) => (<Fragment key={i_f}><div style={{ display: "flex", flexDirection: "column", gap: "3px" }}><dt style={{ fontSize: "12px", fontWeight: "700", color: "#4A5A70", textTransform: "uppercase", letterSpacing: "0.05em" }}>{f.label}</dt><dd style={{ margin: "0", fontSize: "15px", lineHeight: "1.45", color: f.color }}>{f.value}</dd></div></Fragment>))}</dl></>) : null}
-</article>
-</Fragment>))}
-</div>
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{v.budgetFootnote}</p>
-</section>
-</>) : null}
+      <section aria-labelledby="otherTitle" className="sec sec-mist">
+        <div className="sec-inner">
+          <div className="sec-title">
+            <h2 id="otherTitle">Other budgets the council approved</h2>
+            <p>These can overlap with the General Fund and with each other, so do not add them together.</p>
+          </div>
+          <table className="figures">
+            <thead><tr><th scope="col" style={{ width: '46%' }}>What it is for</th><th scope="col" style={{ width: '26%' }}>Approved in</th><th scope="col" style={{ width: '10%' }}>Year</th><th scope="col" style={{ width: '18%' }}>Amount</th></tr></thead>
+            <tbody>
+              {otherBudgets.map((b) => (
+                <tr key={b.fiscal_year + b.label}>
+                  <th scope="row">{BUDGET_NAMES[b.label] ?? b.label}</th>
+                  <td className="wide"><ResolutionLink item={b} /></td>
+                  <td>{b.fiscal_year}</td>
+                  <td>{fmtPhp(b.amount_php)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-{v.isProjects ? (<>
-<section role="tabpanel" aria-label="Projects and programs" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}><span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>Projects and programs</span><h2 style={{ margin: "0", fontSize: "28px", fontWeight: "700" }}>Public works and programs in Lumban</h2>
-<p style={{ margin: "0", fontSize: "15px", color: "#4A5A70", maxWidth: "640px" }}>Status and progress are as of each project's snapshot date, not today.</p></div>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", padding: "8px", borderRadius: "14px", background: "#FFFFFF", border: "1px solid #E3E9F2" }}><label htmlFor="pyFilter" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by year</label>
-<select id="pyFilter" value={v.py} onChange={v.setPy} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All years</option>{(v.pyOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-</div>
-</div>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px 16px", minHeight: "40px" }}><span aria-live="polite" style={{ fontSize: "15px", color: "#4A5A70" }}>{v.projectsText}</span>{v.projectsFiltered ? (<><button type="button" onClick={v.clearProjects} style={{ font: "inherit", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", background: "transparent", border: "0", cursor: "pointer", minHeight: "40px", padding: "0 4px" }}>Clear filters</button></>) : null}</div>
-{v.projectsEmpty ? (<><div style={{ background: "#FFFFFF", border: "2px dashed #C9D6EA", borderRadius: "16px", padding: "40px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center" }}><span style={{ fontSize: "20px", fontWeight: "700" }}>No matching records</span><span style={{ fontSize: "15px", color: "#4A5A70" }}>Try a different word, year or filter.</span><button type="button" onClick={v.clearProjects} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none", border: "0", cursor: "pointer", fontFamily: "inherit" }}>Clear filters</button></div></>) : null}
-{v.hasDpwh ? (<>
-<h3 style={{ margin: "8px 0 0", fontSize: "20px", fontWeight: "700" }}>DPWH projects</h3>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "16px", alignItems: "start" }}>
-{(v.dpwh || []).map((p: any, i_p: number) => (<Fragment key={i_p}>
-<article className="card" style={{ background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "6px 10px", alignItems: "center" }}><span style={{ fontSize: "13px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px" }}>{p.contractId}</span><span style={{ fontSize: "13px", color: "#4A5A70" }}>{p.year}</span></div>
-<h4 style={{ margin: "0", fontSize: "17px", fontWeight: "700", lineHeight: "1.4" }}>{p.title}</h4>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", alignItems: "center" }}><span style={{ fontSize: "13px", fontWeight: "700", borderRadius: "999px", padding: "3px 10px", background: p.statusBg, color: p.statusFg }}>{p.status}</span><span style={{ fontSize: "13px", color: "#4A5A70" }}>{"Snapshot date: "}{p.snapshot}</span></div>
-{p.hasProgress ? (<><div style={{ display: "flex", flexDirection: "column", gap: "6px" }}><span style={{ height: "8px", borderRadius: "4px", background: "#EEF4FD", overflow: "hidden" }}><span style={{ display: "block", height: "8px", borderRadius: "4px", background: "#0B4FB3", width: `${p.progress}%` }}></span></span><span style={{ fontSize: "13px", color: "#0F1B2D", fontWeight: "600" }}>{p.progress}% complete</span></div></>) : null}
-{p.noProgress ? (<><span style={{ fontSize: "13px", color: "#4A5A70", border: "1px dashed #C9D6EA", borderRadius: "8px", padding: "6px 10px", alignSelf: "flex-start" }}>Progress not listed</span></>) : null}
-<div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
-{(p.money || []).map((m: any, i_m: number) => (<Fragment key={i_m}><div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "10px 12px", borderRadius: "10px", background: "#F6F8FB" }}><span style={{ fontSize: "12px", color: "#4A5A70" }}>{m.label}</span><span style={{ fontSize: "16px", fontWeight: "700", fontVariantNumeric: "tabular-nums", color: m.color }}>{m.value}</span></div></Fragment>))}
-</div>
-{(p.extra || []).map((x: any, i_x: number) => (<Fragment key={i_x}><span style={{ fontSize: "13px", color: "#4A5A70" }}><strong style={{ color: "#0F1B2D", fontWeight: "600" }}>{x.label}:</strong>{" "}{x.value}</span></Fragment>))}
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}><button type="button" onClick={p.toggle} aria-expanded={p.expanded} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>{p.toggleLabel}</button><a href={p.sourceUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>View source</a></div>
-{p.isOpen ? (<><dl style={{ margin: "4px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px 20px", padding: "16px", borderRadius: "12px", background: "#F6F8FB" }}>{(p.fields || []).map((f: any, i_f: number) => (<Fragment key={i_f}><div style={{ display: "flex", flexDirection: "column", gap: "3px" }}><dt style={{ fontSize: "12px", fontWeight: "700", color: "#4A5A70", textTransform: "uppercase", letterSpacing: "0.05em" }}>{f.label}</dt><dd style={{ margin: "0", fontSize: "15px", lineHeight: "1.45", color: f.color }}>{f.value}</dd></div></Fragment>))}</dl></>) : null}
-</article>
-</Fragment>))}
-</div>
-<span style={{ fontSize: "13px", color: "#4A5A70" }}>{"Infrastructure years "}{v.dpwhCoverage}{". Project records from DPWH, via the "}<a href={v.ltpUrl}>Love the Philippines</a>{" snapshot (CC BY 4.0). BetterLumban last checked the DPWH listing on "}{v.checkedOn}{". That is separate from each project's snapshot date."}</span>
-</>) : null}
-{v.hasPrograms ? (<>
-<h3 style={{ margin: "16px 0 0", fontSize: "20px", fontWeight: "700" }}>Programs and funding</h3>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "16px", alignItems: "start" }}>
-{(v.programs || []).map((g: any, i_g: number) => (<Fragment key={i_g}>
-<article className="card" style={{ background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-<span style={{ fontSize: "13px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px", alignSelf: "flex-start" }}>{g.year}</span>
-<h4 style={{ margin: "0", fontSize: "17px", fontWeight: "700", lineHeight: "1.4" }}>{g.title}</h4>
-<span style={{ fontSize: "14px", lineHeight: "1.5", color: "#4A5A70" }}>{g.scope}</span>
-{g.hasAmount ? (<><div style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "10px 12px", borderRadius: "10px", background: "#F6F8FB", alignSelf: "flex-start" }}><span style={{ fontSize: "12px", color: "#4A5A70" }}>{g.amountLabel}</span><span style={{ fontSize: "16px", fontWeight: "700", fontVariantNumeric: "tabular-nums" }}>{g.amountText}</span></div></>) : null}
-<span style={{ fontSize: "13px", color: "#4A5A70" }}><strong style={{ color: "#0F1B2D", fontWeight: "600" }}>Evidence:</strong>{" "}{g.evidence}</span>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}><button type="button" onClick={g.toggle} aria-expanded={g.expanded} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>{g.toggleLabel}</button><a href={g.sourceUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>View source</a>{g.hasService ? (<><a href={g.serviceUrl} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "40px", padding: "0 14px", borderRadius: "8px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" }}>View service</a></>) : null}</div>
-{g.isOpen ? (<><dl style={{ margin: "4px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px 20px", padding: "16px", borderRadius: "12px", background: "#F6F8FB" }}>{(g.fields || []).map((f: any, i_f: number) => (<Fragment key={i_f}><div style={{ display: "flex", flexDirection: "column", gap: "3px" }}><dt style={{ fontSize: "12px", fontWeight: "700", color: "#4A5A70", textTransform: "uppercase", letterSpacing: "0.05em" }}>{f.label}</dt><dd style={{ margin: "0", fontSize: "15px", lineHeight: "1.45", color: f.color }}>{f.value}</dd></div></Fragment>))}</dl></>) : null}
-</article>
-</Fragment>))}
-</div>
-</>) : null}
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>Proposals, appropriations and approvals are shown with the wording their sources support. They do not confirm that work was done.</p>
-</section>
-</>) : null}
+      <section aria-labelledby="incomeTitle" className="sec">
+        <div className="sec-inner">
+          <div className="sec-title">
+            <h2 id="incomeTitle">Most of the {income.fiscal_year} income came from national taxes</h2>
+            <p>Lumban reported {pesos(income.amount_php)} in regular income for {income.fiscal_year}. About ₱{allotmentShare} of every ₱100 was its National Tax Allotment.</p>
+          </div>
+          <div className="share">
+            <div aria-hidden="true"><span style={{ flexGrow: allotmentShare }} /><span style={{ flexGrow: 100 - allotmentShare }} /></div>
+            <p><span><strong>National Tax Allotment</strong>{pesos(allotment.amount_php)}, about {allotmentShare}%</span><span><strong>Other regular income</strong>{pesos(otherIncome)}, about {100 - allotmentShare}%</span></p>
+          </div>
+          <div className="stats">
+            <p><strong>{millions(localRevenue.amount_php)}</strong>Raised locally in {localRevenue.fiscal_year}</p>
+            <p><strong>{millions(spending.amount_php)}</strong>Spent on operations in {spending.fiscal_year}</p>
+            <p className="note">These two come from a different statement than the bar above, so they will not match it exactly. These are BLGF reports as published by <a href={income.source_url}>TalaanPH</a>.</p>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
 
-{v.isAwards ? (<>
-<section role="tabpanel" aria-label="Procurement awards" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}><span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>Procurement awards</span><h2 style={{ margin: "0", fontSize: "28px", fontWeight: "700" }}>Who won Lumban's contracts</h2>
-<p style={{ margin: "0", fontSize: "15px", color: "#4A5A70", maxWidth: "640px" }}>Awards posted for Lumban procuring entities. The supplier is shown when the listing names one.</p></div>
-<div role="search" style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", padding: "8px", borderRadius: "14px", background: "#FFFFFF", border: "1px solid #E3E9F2" }}><label htmlFor="awardSearch" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search awards</label>
-<div style={{ flex: "1 1 260px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input id="awardSearch" type="search" value={v.aq} onChange={v.setAq} placeholder="Search awards" style={{ flex: "1", minWidth: "0", border: "0", outline: "none", font: "inherit", fontSize: "16px", color: "#0F1B2D", padding: "12px 0", background: "transparent" }} /></div>
-<label htmlFor="ayFilter" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by year</label>
-<select id="ayFilter" value={v.ay} onChange={v.setAy} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All years</option>{(v.ayOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-<label htmlFor="acFilter" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by classification</label>
-<select id="acFilter" value={v.ac} onChange={v.setAc} style={{ flex: "0 1 200px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}><option value="">All classifications</option>{(v.acOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}</select>
-</div>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px 16px", minHeight: "40px" }}><span aria-live="polite" style={{ fontSize: "15px", color: "#4A5A70" }}>{v.awardsText}</span>{v.awardsFiltered ? (<><button type="button" onClick={v.clearAwards} style={{ font: "inherit", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", background: "transparent", border: "0", cursor: "pointer", minHeight: "40px", padding: "0 4px" }}>Clear filters</button></>) : null}</div>
-{v.awardsEmpty ? (<><div style={{ background: "#FFFFFF", border: "2px dashed #C9D6EA", borderRadius: "16px", padding: "40px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center" }}><span style={{ fontSize: "20px", fontWeight: "700" }}>No matching records</span><span style={{ fontSize: "15px", color: "#4A5A70" }}>Try a different word, year or filter.</span><button type="button" onClick={v.clearAwards} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none", border: "0", cursor: "pointer", fontFamily: "inherit" }}>Clear filters</button></div></>) : null}
-{v.hasAwards ? (<>
-<div style={{ overflowX: "auto", background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "14px" }}>
-<table style={{ width: "100%", borderCollapse: "collapse", fontSize: "15px", minWidth: "980px" }}>
-<thead><tr style={{ background: "#EEF4FD", textAlign: "left" }}><th scope="col" style={{ padding: "14px 16px", fontWeight: "700" }}>Award</th><th scope="col" style={{ padding: "14px 16px", fontWeight: "700" }}>Procuring entity</th><th scope="col" style={{ padding: "14px 16px", fontWeight: "700" }}>Award date</th><th scope="col" style={{ padding: "14px 16px", fontWeight: "700", textAlign: "right" }}>Award amount</th><th scope="col" style={{ padding: "14px 16px", fontWeight: "700" }}>Classification</th><th scope="col" style={{ padding: "14px 16px", fontWeight: "700" }}>Supplier</th><th scope="col" style={{ padding: "14px 16px" }}><span style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Source</span></th></tr></thead>
-<tbody>
-{(v.awards || []).map((a: any, i_a: number) => (<Fragment key={i_a}>
-<tr style={{ borderTop: "1px solid #EEF2F7", verticalAlign: "top" }}><td style={{ padding: "14px 16px", fontWeight: "600", lineHeight: "1.4", maxWidth: "280px" }}>{a.title}</td><td style={{ padding: "14px 16px", color: "#4A5A70" }}>{a.entity}</td><td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>{a.date}</td><td style={{ padding: "14px 16px", textAlign: "right", fontVariantNumeric: "tabular-nums", fontWeight: "700", whiteSpace: "nowrap" }}>{a.amountText}</td><td style={{ padding: "14px 16px" }}><span style={{ fontSize: "11px", fontWeight: "700", letterSpacing: "0.06em", textTransform: "uppercase", color: "#4A5A70", border: "1px solid #DCE4EF", borderRadius: "999px", padding: "2px 8px" }}>{a.cls}</span></td><td style={{ padding: "14px 16px", color: a.supplierColor }}>{a.supplierText}</td><td style={{ padding: "14px 16px", textAlign: "right" }}><a href={a.sourceUrl} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap" }}>View award source</a></td></tr>
-</Fragment>))}
-</tbody>
-</table>
-</div>
-</>) : null}
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{"Coverage: municipal awards dated "}{v.awardCoverage}{". Award records from PhilGEPS, via "}<a href={v.ltpUrl}>Love the Philippines</a>{" (CC BY 4.0). An award is not proof that the work was completed or paid. BetterLumban last checked the award listings on "}{v.checkedOn}.</p>
-</section>
-</>) : null}
-</div>
+function Projects() {
+  const [status, setStatus] = useState('')
+  const shown = projects.filter((p) => !status || statusOf(p) === status)
+  return (
+    <>
+      <section aria-labelledby="projectsTitle" className="sec">
+        <div className="sec-inner">
+          <div className="sec-title">
+            <h2 id="projectsTitle">National projects being built in Lumban</h2>
+            <p>These are DPWH contracts, paid for by the national government, as listed on {fmtDate(projects[0].snapshot_retrieved_on)}.</p>
+          </div>
+          <Chips label="Project status" value={status} onPick={setStatus}
+            options={['', ...STATUSES].map((s) => ({ value: s, label: `${s || 'All'} ${projects.filter((p) => !s || statusOf(p) === s).length}` }))} />
+          <div className="projects">{shown.map((p) => <Project key={p.dpwh_contract_id} project={p} />)}</div>
+          <p className="note">Status and progress are shown as DPWH lists them, so a project can read 100% and still be marked ongoing. Data: DPWH, through <a href={LTP_URL}>Love the Philippines</a>, CC BY 4.0.</p>
+        </div>
+      </section>
 
-  </>)
+      <section aria-labelledby="programsTitle" className="sec sec-mist">
+        <div className="sec-inner side-split">
+          <div className="sec-title">
+            <h2 id="programsTitle">Programs and funding to watch</h2>
+            <p>Planned, set aside and proposed amounts are not the same as money already spent.</p>
+          </div>
+          <ul className="programs">
+            {programs.map((g) => {
+              const [key, note] = AMOUNT_NOTES.find(([k]) => g[k]) ?? []
+              return (
+                <li key={g.title}>
+                  <div>
+                    <h3>{g.plain_title}</h3>
+                    <p>{g.plain_summary} <a href={g.source_url} aria-label={`Source for ${g.plain_title}`}>Source</a>{g.service_url ? <> · <a href={g.service_url}>How to apply</a></> : null}</p>
+                  </div>
+                  {key ? <p><strong>{pesos(g[key] as string)}</strong>{note}</p> : <p>No amount listed</p>}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function Project({ project: p }: { project: DpwhProject }) {
+  const status = statusOf(p)
+  const bidding = status === 'For procurement'
+  const progress = p.physical_progress_pct
+  const award = p.official_award
+  return (
+    <article>
+      <div>
+        <h3><a href={p.source_url} title={p.title}>{projectTitle.get(p.dpwh_contract_id) ?? listingCase(p.title)}</a></h3>
+        <p>{p.contractor ? listingCase(p.contractor.replace(/\s*\(\d+\)/g, '')) : 'No contractor listed'} · {p.infrastructure_year} · {p.dpwh_contract_id}</p>
+        {award ? <p>A <a href={award.source_url}>DPWH award notice</a> names {listingCase(award.contractor)} on {fmtDate(award.awarded_on)}, for {fmtPhp(award.awarded_contract_price_php)}.</p> : null}
+      </div>
+      <div>
+        <p><strong>{status}</strong><span>{status === 'Completed' && p.actual_end_date ? `Finished ${fmtDate(p.actual_end_date)}` : progress == null ? 'Progress not listed' : `${progress}% built`}</span></p>
+        <span aria-hidden="true" className="meter"><span style={{ width: `${progress ?? 0}%` }} /></span>
+      </div>
+      <p><strong>{pesos(bidding ? p.approved_budget_php : p.contract_cost_php)}</strong>{bidding ? 'Approved budget' : 'Contract cost'}</p>
+    </article>
+  )
+}
+
+function Contracts() {
+  const [q, setQ] = useState('')
+  const [year, setYear] = useState('')
+  const [category, setCategory] = useState('')
+  const [all, setAll] = useState(false)
+
+  const found = useMemo(() => searchAwards(q).filter((a) => !year || yearOf(a.awarded_on) === year), [q, year])
+  const totals = CATEGORIES.map((name) => {
+    const rows = found.filter((a) => a.category === name)
+    return { name, count: rows.length, total: sum(rows) }
+  })
+  const peak = Math.max(1, ...totals.map((t) => Number(t.total)))
+  const matches = found.filter((a) => !category || a.category === category)
+  const rows = all ? matches : matches.slice(0, FIRST_AWARDS)
+
+  return (
+    <>
+      <section aria-labelledby="awardsTitle" className="sec">
+        <div className="sec-inner figure-split">
+          <div>
+            <h2 id="awardsTitle">What the municipality has bought and built</h2>
+            <p>From {monthOf(awards[awards.length - 1].awarded_on)} to {monthOf(awards[0].awarded_on)}, the town listed {awards.length} contracts worth {fmtPhp(sum(awards))}. Pick a category to see only those contracts.</p>
+          </div>
+          <div className="bars bars-pick" role="group" aria-label="Contracts by category">
+            {totals.map((t) => (
+              <button key={t.name} type="button" aria-pressed={category === t.name} onClick={() => setCategory(category === t.name ? '' : t.name)}>
+                <span className="bar-label"><span><strong>{t.name}</strong> {plural(t.count, 'award')}</span><b>{fmtPhp(t.total)}</b></span>
+                <span aria-hidden="true" className={category && category !== t.name ? 'bar bar-quiet' : 'bar'} style={{ width: `${(Number(t.total) / peak) * 100}%` }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Contract list" className="sec sec-mist">
+        <div className="sec-inner contract-list">
+          <div className="contract-tools">
+            <SearchField id="awardSearch" label="Search contracts and suppliers" value={q} onChange={setQ} placeholder="Try “medicines” or “canal”" />
+            <Chips label="Year awarded" value={year} onPick={setYear} options={['', ...AWARD_YEARS].map((y) => ({ value: y, label: y || 'All years' }))} />
+          </div>
+          <p aria-live="polite">{matches.length ? <><strong>{plural(matches.length, 'contract')}{category ? ` for ${category.toLowerCase()}` : ''}</strong> worth {fmtPhp(sum(matches))}</> : 'No contracts match. Try a shorter word or another year.'}</p>
+          {rows.length ? (
+            <table className="figures">
+              <thead><tr><th scope="col" style={{ width: '40%' }}>What was bought</th><th scope="col" style={{ width: '30%' }}>Supplier</th><th scope="col" style={{ width: '14%' }}>Awarded</th><th scope="col" style={{ width: '16%' }}>Amount</th></tr></thead>
+              <tbody>
+                {rows.map((a) => (
+                  <tr key={a.source_url}>
+                    <th scope="row"><a href={a.source_url}>{a.name}</a></th>
+                    <td className="wide">{a.supplier}</td>
+                    <td>{fmtDate(a.awarded_on)}</td>
+                    <td>{fmtPhp(a.award_amount_php)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+          {matches.length > rows.length ? <button type="button" className="line-btn" onClick={() => setAll(true)}>Show all {matches.length}</button> : null}
+          <p className="note">An award is the contract amount, not proof of payment. Data: PhilGEPS, through <a href={LTP_URL}>Love the Philippines</a>, CC BY 4.0, checked {fmtDate(SNAPSHOT_CHECKED_ON)}.</p>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function Chips({ label, options, value, onPick }: { label: string; options: { value: string; label: string }[]; value: string; onPick: (value: string) => void }) {
+  return (
+    <div className="chips" role="group" aria-label={label}>
+      {options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onPick(o.value)}>{o.label}</button>)}
+    </div>
+  )
 }

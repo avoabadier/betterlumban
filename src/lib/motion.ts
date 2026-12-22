@@ -82,3 +82,12 @@ export function useReveal(load: string[] = [], heroRise = 36): Rv {
     },
   })
 }
+
+/** Scroll a block to just under the pinned header, with or without the smoother. */
+export function scrollToElement(el: HTMLElement) {
+  const smoother = ScrollSmoother.get()
+  if (smoother) {
+    ScrollTrigger.refresh() // The page may just have changed height.
+    smoother.scrollTo(el, true, 'top 96px')
+  } else el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })
+}

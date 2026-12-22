@@ -26,6 +26,9 @@ npm run preview    # serve dist/ locally
 | Utility bar, header, footer | `src/components/Layout.tsx` |
 | Pages | `src/pages/*.tsx` (markup ported from `design/pages/*.dc.html`) |
 | Photos | `public/photos/` |
+| News photos and officials' portraits, with credits and source links | `data/photos.json`, `public/photos/news/`, `public/photos/officials/` |
+| Short, plain-language titles for ordinances and resolutions, by `municipal_record_id` | `data/plain-titles.json` |
+| Short, plain-language titles for DPWH projects, by `dpwh_contract_id` | `data/project-titles.json` |
 | Design tokens | `src/index.css` (`@theme`) |
 
 To swap a photo, replace the file in `public/photos/` with one of the same name, and update its credit line in the page that shows it.
@@ -43,9 +46,10 @@ To refresh the data, replace the files in `data/` with new ones in the same shap
 
 ## Still open
 
-- News: `news-updates.json` holds 62 municipal posts (checked 2026-12-03). Only 8 have plain-language headlines and summaries; the rest show the headline as posted. No photos were collected, so the lead card uses a colour band.
+- News: `news-updates.json` holds 62 municipal posts (checked 2026-12-03). Only 8 have plain-language headlines and summaries; the rest show the headline as posted. Post 63 has no photo because its image is broken on the municipal site; it shows as text only.
+- Titles: `plain-titles.json` holds short titles for every ordinance and the newest resolutions. Any other record shows its official title in sentence case until one is added. The official wording is always shown when a record is opened.
 - Service guides: `service-guides.json` covers 10 of the 139 Charter services. The others show the Charter listing and page link only.
-- Digest signup: hidden (`showDigest` in `src/pages/Home.tsx`) until an email provider is chosen.
+- Digest signup: hidden until an email provider is chosen.
 - Office-by-office contacts: not collected, so each service page shows the town hall line.
 - Footer content licence: `[LICENSE]`.
 - Filipino translation.
