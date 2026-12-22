@@ -22,7 +22,7 @@ npm run preview    # serve dist/ locally
 | Data (one JSON file per dataset; snapshot checked 2026-12-02, service guides and news 2026-12-03) | `data/*.json` |
 | Data types and derived lists | `src/lib/data.ts` (small sets), `charter.ts`, `news.ts`, `legislation.ts`, `spending.ts` |
 | Peso, date and phone formatting | `src/lib/format.ts` |
-| Scroll fade-in and anchor scrolling | `src/lib/motion.ts` |
+| Scroll fade-in and smooth scrolling (Lenis) | `src/lib/motion.ts` |
 | Utility bar and header; page body and footer | `src/components/Shell.tsx`; `src/components/Layout.tsx` |
 | List of pages, each its own download | `src/routes.ts` |
 | Security policy | `vite.config.ts` (`CSP`), with extra headers in `public/_headers` (Cloudflare) and `vercel.json` (Vercel) |

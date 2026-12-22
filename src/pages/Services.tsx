@@ -76,12 +76,12 @@ function Body({ v }: { v: any }) {
 <p className="reveal" data-rv="h2" style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#DCE6F5", maxWidth: "680px" }}>Every service in the Lumban Citizen's Charter, with the office in charge and the page to read. Fees, requirements and processing times are in the Charter itself.</p>
 <div className="reveal" role="search" data-rv="h3" style={{ display: "flex", flexWrap: "wrap", gap: "8px", background: "#FFFFFF", padding: "8px", borderRadius: "14px", maxWidth: "780px" }}>
 <label htmlFor="servicesSearch" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search services</label>
-<div style={{ flex: "1 1 280px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}>
+<div style={{ flex: "999 1 280px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}>
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
 <input id="servicesSearch" type="search" value={v.q} onChange={v.setQ} placeholder="Search services" style={{ flex: "1", minWidth: "0", border: "0", outline: "none", font: "inherit", fontSize: "16px", color: "#0F1B2D", padding: "12px 0", background: "transparent" }} />
 </div>
 <label htmlFor="officeFilter" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Filter by office</label>
-<select id="officeFilter" value={v.office} onChange={v.setOffice} style={{ flex: "0 1 260px", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}>
+<select id="officeFilter" value={v.office} onChange={v.setOffice} style={{ flex: "1 1 260px", minWidth: "0", minHeight: "48px", border: "1px solid #DCE4EF", borderRadius: "10px", padding: "0 12px", font: "inherit", fontSize: "15px", color: "#0F1B2D", background: "#F6F8FB", cursor: "pointer" }}>
 <option value="">All offices</option>
 {(v.officeOptions || []).map((o: any, i_o: number) => (<Fragment key={i_o}><option value={o}>{o}</option></Fragment>))}
 </select>

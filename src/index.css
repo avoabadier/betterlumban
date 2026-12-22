@@ -27,7 +27,7 @@
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 3px solid var(--color-stitch); outline-offset: 2px;
   }
-  [id] { scroll-margin-top: 96px; }
+  [id] { scroll-margin-top: calc(var(--header-height, 73px) + 23px); }
 }
 
 /* Shared behaviour classes from the mockups' <helmet> blocks */
