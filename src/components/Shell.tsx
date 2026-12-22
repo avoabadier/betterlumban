@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { elementForHash, scrollToElement } from '../lib/motion'
 import { preloadPage } from '../routes'
@@ -23,6 +23,16 @@ const NAV_ON = { padding: "10px 14px", borderRadius: "8px", fontWeight: "700", f
 export default function Shell() {
   const { pathname, hash } = useLocation()
   const navigate = useNavigate()
+  const header = useRef<HTMLElement>(null)
+
+  // The menu wraps to more rows on narrow windows: anchors stop below the header at any height (index.css).
+  useEffect(() => {
+    const el = header.current
+    if (!el) return
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   // Route plain <a href="/..."> clicks through the router so the markup can stay as in the mockups.
   useEffect(() => {
@@ -72,7 +82,8 @@ export default function Shell() {
 </div>
 </div>
 </div>
-<header style={{ position: "sticky", top: "0", zIndex: "40", background: "#FFFFFF", borderBottom: "1px solid #E3E9F2" }}>
+{/* The shadow covers the hairline gap that display scaling can leave above a stuck header. */}
+<header ref={header} style={{ boxShadow: "0 -1px 0 #FFFFFF", position: "sticky", top: "0", zIndex: "40", background: "#FFFFFF", borderBottom: "1px solid #E3E9F2" }}>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "14px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 32px", justifyContent: "space-between" }}>
 <a href="/" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "#0F1B2D" }}>
 <span style={{ color: "#0B3F8F" }}><LogoMark size={44} /></span>
