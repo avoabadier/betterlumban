@@ -1,7 +1,12 @@
-/** Shown wherever a value readers expect is missing (brief: "Use Not listed"). */
-export const NOT_LISTED = 'Not listed'
+import { lang, t } from './i18n.ts'
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** Shown wherever a value readers expect is missing (brief: "Use Not listed"). */
+export const NOT_LISTED = t('Not listed')
+
+const MONTHS = (lang === 'fil' ? 'Ene Peb Mar Abr May Hun Hul Ago Set Okt Nob Dis' : 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ')
+const LONG_MONTH = new Intl.DateTimeFormat(lang === 'fil' ? 'fil-PH' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+/** "2026-08-24" -> "August 2026". */
+export const fmtMonth = (s: string) => LONG_MONTH.format(new Date(s.slice(0, 10) + 'T00:00:00Z'))
 
 /** "2026-08-24" or "2024-02-01 00:00:00.0000000" -> "Aug 24, 2026". Unparseable text is returned as is. */
 export function fmtDate(s: string | null | undefined): string {
@@ -45,7 +50,9 @@ export function nameCase(s: string): string {
     .replace(/\bIii\b/g, 'III')
 }
 
-export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
+/** "3 records"; Filipino has no plural form, so it is "3 na tala". */
+export const plural = (n: number, one: string, many = one + 's') =>
+  lang === 'fil' ? `${n.toLocaleString('en-US')} na ${t(one)}` : `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 

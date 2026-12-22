@@ -1,27 +1,30 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { lang, localPath, pathIn, t, to } from '../lib/i18n'
 import { elementForHash, scrollToElement, useSmoothScroll } from '../lib/motion'
 import { preloadPage } from '../routes'
 import LogoMark from './LogoMark'
 
 type NavItem = { label: string; href: string; match: (path: string, hash: string) => boolean }
 
-const NAV: NavItem[] = [
-  { label: 'Services', href: '/services', match: (p) => p.startsWith('/services') },
-  { label: 'Government', href: '/government', match: (p) => p === '/government' },
-  { label: 'Ordinances', href: '/ordinances', match: (p) => p === '/ordinances' },
-  { label: 'Emergency', href: '/#emergency', match: () => false },
-  { label: 'Statistics', href: '/#glance', match: () => false },
-  { label: 'Transparency', href: '/transparency', match: (p) => p === '/transparency' },
-  { label: 'About', href: '/about', match: (p) => p === '/about' },
+const navItems = (): NavItem[] => [
+  { label: t('Services'), href: to('/services'), match: (p) => p.startsWith('/services') },
+  { label: t('Government'), href: to('/government'), match: (p) => p === '/government' },
+  { label: t('Ordinances'), href: to('/ordinances'), match: (p) => p === '/ordinances' },
+  { label: t('Emergency'), href: to('/#emergency'), match: () => false },
+  { label: t('Statistics'), href: to('/#glance'), match: () => false },
+  { label: t('Transparency'), href: to('/transparency'), match: (p) => p === '/transparency' },
+  { label: t('About'), href: to('/about'), match: (p) => p === '/about' },
 ]
+
+const LANGUAGES = [{ id: 'en', name: 'English' }, { id: 'fil', name: 'Filipino' }] as const
 
 const NAV_OFF = { padding: "10px 14px", borderRadius: "8px", fontWeight: "600", fontSize: "15px", color: "#0F1B2D", textDecoration: "none" } as const
 const NAV_ON = { padding: "10px 14px", borderRadius: "8px", fontWeight: "700", fontSize: "15px", color: "#0B4FB3", background: "#EEF4FD", textDecoration: "none" } as const
 
 /** Utility bar and sticky header. They stay in place while the page below them changes. */
 export default function Shell() {
-  const { pathname, hash } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const navigate = useNavigate()
   useSmoothScroll()
   const header = useRef<HTMLElement>(null)
@@ -35,7 +38,7 @@ export default function Shell() {
     return () => ro.disconnect()
   }, [])
 
-  // Route plain <a href="/..."> clicks through the router so the markup can stay as in the mockups.
+  // Route plain <a href={to('/...')}> clicks through the router so the markup can stay as in the mockups.
   useEffect(() => {
     const linkFrom = (e: Event) => (e.target as Element | null)?.closest?.('a') ?? null
     function onClick(e: MouseEvent) {
@@ -54,14 +57,16 @@ export default function Shell() {
         history.replaceState(history.state, '', href)
         return
       }
-      if (!href.startsWith('/') || href.startsWith('//')) return
+      const path = localPath(href)
+      if (!path) return // Another site, or the same page in the other language.
       e.preventDefault()
-      navigate(href)
+      navigate(path)
     }
     // Start fetching a page as soon as someone points at its link, so it is there by the click.
     function onPoint(e: Event) {
       const href = linkFrom(e)?.getAttribute('href')
-      if (href?.startsWith('/') && !href.startsWith('//')) preloadPage(href)
+      const path = href && localPath(href)
+      if (path) preloadPage(path)
     }
     document.addEventListener('click', onClick)
     document.addEventListener('pointerover', onPoint, { passive: true })
@@ -75,25 +80,32 @@ export default function Shell() {
 
   return (
 <div style={{ color: "#0F1B2D", width: "100%" }}>
-<a href="#main" className="skip-link">Skip to content</a>
-<div role="region" aria-label="Site notice" style={{ background: "#0A2A5E", color: "#DCE6F5", fontSize: "13px" }}>
+<a href="#main" className="skip-link">{t('Skip to content')}</a>
+<div role="region" aria-label={t('Site notice')} style={{ background: "#0A2A5E", color: "#DCE6F5", fontSize: "13px" }}>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "8px 24px", display: "flex", flexWrap: "wrap", gap: "8px 24px", alignItems: "center", justifyContent: "space-between" }}>
-<span>Independent community guide · Not a website of the Municipality of Lumban</span>
-<a href="/about" style={{ color: "#FFFFFF" }}>About this site</a>
+<span>{t('Independent community guide · Not a website of the Municipality of Lumban')}</span>
+<span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 20px" }}>
+<a href={to('/about')} style={{ color: "#FFFFFF" }}>{t('About this site')}</a>
+<nav aria-label={t('Language')} className="lang-switch">
+{LANGUAGES.map(({ id, name }) => (
+  <a key={id} href={pathIn(id, pathname + search + hash)} lang={id} hrefLang={id} aria-current={id === lang ? 'true' : undefined}>{name}</a>
+))}
+</nav>
+</span>
 </div>
 </div>
 {/* The shadow covers the hairline gap that display scaling can leave above a stuck header. */}
 <header ref={header} style={{ boxShadow: "0 -1px 0 #FFFFFF", position: "sticky", top: "0", zIndex: "40", background: "#FFFFFF", borderBottom: "1px solid #E3E9F2" }}>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "14px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 32px", justifyContent: "space-between" }}>
-<a href="/" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "#0F1B2D" }}>
+<a href={to('/')} style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "#0F1B2D" }}>
 <span style={{ color: "#0B3F8F" }}><LogoMark size={44} /></span>
 <span style={{ display: "flex", flexDirection: "column", lineHeight: "1.15" }}>
 <span style={{ fontWeight: "800", fontSize: "21px", letterSpacing: "-0.03em", color: "#0B3F8F" }}>BetterLumban</span>
-<span style={{ fontSize: "12px", color: "#4A5A70" }}>Lumban, Laguna · Embroidery Capital of the Philippines</span>
+<span style={{ fontSize: "12px", color: "#4A5A70" }}>{t('Lumban, Laguna · Embroidery Capital of the Philippines')}</span>
 </span>
 </a>
-<nav aria-label="Main" style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
-{NAV.map((n) => {
+<nav aria-label={t('Main')} style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+{navItems().map((n) => {
   const current = n.match(pathname, hash)
   return (
     <a key={n.label} href={n.href} aria-current={current ? 'page' : undefined} style={current ? NAV_ON : NAV_OFF}>{n.label}</a>

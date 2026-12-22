@@ -36,6 +36,8 @@ When the site has an address, set `SITE_URL` (for example `https://example.org`)
 | Short, plain-language titles for DPWH projects, by `dpwh_contract_id` | `data/project-titles.json` |
 | Records whose listed date looks wrong, with the likely date and why | `data/record-notes.json` |
 | Page titles and descriptions for tabs, search results and shared links | `src/lib/page-meta.ts` |
+| Filipino wording, by page, looked up by the English text | `data/filipino.json` |
+| Language of the page, links and text lookup | `src/lib/i18n.ts`, `src/lib/rich.ts` (text with links in it) |
 | Contact email | `src/lib/contact.ts` |
 | Privacy, licenses, photo credits and accessibility | `src/pages/SiteInfo.tsx`, `CONTENT-LICENSE.md` |
 | Design tokens | `src/index.css` (`@theme`) |
@@ -47,6 +49,16 @@ News photos and portraits need two files each: `name.webp` (960px or 800px wide)
 If the site starts using another outside service, add its address to `CSP` in `vite.config.ts`, or browsers will block it on the built site.
 
 To refresh the data, replace the files in `data/` with new ones in the same shape and rebuild.
+
+## English and Filipino
+
+The Filipino site is at `/fil`, for example `/fil/services`. The switch is at the top of every page, and the address decides the language, so nothing is stored in the browser.
+
+- To change Filipino wording, edit `data/filipino.json`. Keep `{names}` and `<a>` marks as they are in the English.
+- To add text to a page, write `t('English text')`, or `rich('Read the <a>source</a>', …)` when it holds a link, then add its Filipino to `data/filipino.json`. Links to other pages of the site need `to('/services')`.
+- When the English of a text changes, its Filipino needs the new English as its key. Until then that text shows in English.
+- `npm run check:filipino`, which also runs before each build, lists missing and unused wording.
+- Text from official documents stays in its original language: record titles, Charter service names, offices, committees, contracts and suppliers.
 
 ## Display rules followed
 
@@ -67,7 +79,6 @@ To refresh the data, replace the files in `data/` with new ones in the same shap
 - News post 63 has no photo because its image is broken on the municipal site. Posts 47 and 48 have none because theirs look like stock photos.
 - Only the Treasurer's Office has its own numbers, so other service pages show the town hall line.
 - Digest signup: hidden until an email provider is chosen.
-- Filipino translation.
 
 ## License
 

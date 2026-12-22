@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import Shell from './components/Shell'
+import { basename, lang, loadWords } from './lib/i18n'
 import { routes } from './routes'
 
-createRoot(document.getElementById('root')!).render(
+const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Routes>
         <Route element={<Shell />}>
           {routes.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
@@ -16,3 +17,7 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+document.documentElement.lang = lang
+// If the Filipino wording cannot be downloaded, the page still opens, in English.
+loadWords().then(start, start)

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { elementForHash, jumpTo, useReveal } from '../lib/motion'
 import { mailTo } from '../lib/contact'
+import { t, to } from '../lib/i18n'
 import { documentTitle, metaFor } from '../lib/page-meta'
 import LogoMark from './LogoMark'
 
@@ -14,7 +15,7 @@ export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, title, 
   const main = useRef<HTMLElement>(null)
   useReveal()
 
-  const tabTitle = documentTitle(title ?? metaFor(pathname)?.title)
+  const tabTitle = documentTitle(title ?? t(metaFor(pathname)?.title ?? ''))
   useEffect(() => { document.title = tabTitle }, [tabTitle])
 
   // Screen readers start reading a new page from its top, not from the link that opened it.
@@ -41,35 +42,35 @@ export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, title, 
 <LogoMark size={48} />
 <span style={{ fontWeight: "800", fontSize: "21px", letterSpacing: "-0.03em" }}>BetterLumban</span>
 </span>
-<p style={{ margin: "0", fontSize: "13px", lineHeight: "1.7" }}>An independent community guide. Not run by the Municipal Government of Lumban, or part of its “Better Lumban” campaign. If anything here differs from the town hall, follow the town hall.</p>
+<p style={{ margin: "0", fontSize: "13px", lineHeight: "1.7" }}>{t('An independent community guide. Not run by the Municipal Government of Lumban, or part of its “Better Lumban” campaign. If anything here differs from the town hall, follow the town hall.')}</p>
 </div>
 <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px" }}>
-<span style={{ fontWeight: "700", color: "#FFFFFF" }}>Explore</span>
-<a href="/services" style={{ color: "#DCE6F5", textDecoration: "none" }}>Services</a>
-<a href="/government" style={{ color: "#DCE6F5", textDecoration: "none" }}>Government</a>
-<a href="/ordinances" style={{ color: "#DCE6F5", textDecoration: "none" }}>Ordinances</a>
-<a href="/#glance" style={{ color: "#DCE6F5", textDecoration: "none" }}>Statistics</a>
-<a href="/transparency" style={{ color: "#DCE6F5", textDecoration: "none" }}>Transparency</a>
+<span style={{ fontWeight: "700", color: "#FFFFFF" }}>{t('Explore')}</span>
+<a href={to('/services')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Services')}</a>
+<a href={to('/government')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Government')}</a>
+<a href={to('/ordinances')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Ordinances')}</a>
+<a href={to('/#glance')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Statistics')}</a>
+<a href={to('/transparency')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Transparency')}</a>
 </div>
 <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px" }}>
-<span style={{ fontWeight: "700", color: "#FFFFFF" }}>Official sources</span>
+<span style={{ fontWeight: "700", color: "#FFFFFF" }}>{t('Official sources')}</span>
 <a href="https://www.lumbanlaguna.com" style={{ color: "#DCE6F5", textDecoration: "none" }}>Sangguniang Bayan of Lumban</a>
-<a href="https://www.facebook.com/LumbanLagunaOfficial" style={{ color: "#DCE6F5", textDecoration: "none" }}>LGU Lumban on Facebook</a>
+<a href="https://www.facebook.com/LumbanLagunaOfficial" style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('LGU Lumban on Facebook')}</a>
 <a href="https://www.gov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>GOV.PH</a>
 <a href="https://data.gov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>Open Data Philippines</a>
 </div>
 <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px" }}>
-<span style={{ fontWeight: "700", color: "#FFFFFF" }}>Community</span>
-<a href="/about" style={{ color: "#DCE6F5", textDecoration: "none" }}>About BetterLumban</a>
-<a href={mailTo('Correction for BetterLumban')} style={{ color: "#DCE6F5", textDecoration: "none" }}>Report a correction</a>
-<a href="https://github.com/avoabadier/betterlumban" style={{ color: "#DCE6F5", textDecoration: "none" }}>Contribute on GitHub</a>
-<a href="https://lgu.bettergov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>BetterLGU Directory</a>
+<span style={{ fontWeight: "700", color: "#FFFFFF" }}>{t('Community')}</span>
+<a href={to('/about')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('About BetterLumban')}</a>
+<a href={mailTo('Correction for BetterLumban')} style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Report a correction')}</a>
+<a href="https://github.com/avoabadier/betterlumban" style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('Contribute on GitHub')}</a>
+<a href="https://lgu.bettergov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>{t('BetterLGU Directory')}</a>
 <a href="https://bettergov.ph" style={{ color: "#DCE6F5", textDecoration: "none" }}>BetterGov.ph</a>
 </div>
 </div>
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px 24px", paddingTop: "20px", borderTop: "1px dashed rgba(220,230,245,0.35)", fontSize: "12px" }}>
-<span style={{ fontWeight: "700", color: "#FFFFFF" }}>Cost to the people of Lumban: ₱0</span>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px" }}><a href="/site-info#licenses" style={{ color: "#DCE6F5" }}>Text CC BY 4.0, code MIT</a><a href="/site-info#photos" style={{ color: "#DCE6F5" }}>Photo credits</a><a href="/site-info#privacy" style={{ color: "#DCE6F5" }}>Privacy</a><a href="/site-info#accessibility" style={{ color: "#DCE6F5" }}>Accessibility</a></span>
+<span style={{ fontWeight: "700", color: "#FFFFFF" }}>{t('Cost to the people of Lumban: ₱0')}</span>
+<span style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px" }}><a href={to('/site-info#licenses')} style={{ color: "#DCE6F5" }}>{t('Text CC BY 4.0, code MIT')}</a><a href={to('/site-info#photos')} style={{ color: "#DCE6F5" }}>{t('Photo credits')}</a><a href={to('/site-info#privacy')} style={{ color: "#DCE6F5" }}>{t('Privacy')}</a><a href={to('/site-info#accessibility')} style={{ color: "#DCE6F5" }}>{t('Accessibility')}</a></span>
 </div>
 </div>
 </footer>
