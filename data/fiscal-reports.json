@@ -46,5 +46,29 @@
     "official_catalog_url": "https://data.bettergov.ph/datasets/9",
     "source_url": "https://talaanph.org/places/laguna/lumban/#what-this-town-runs-on",
     "checked_on": "2026-12-02"
+  },
+  {
+    "fiscal_year": 2025,
+    "label": "Audited revenue",
+    "amount_php": "205576000",
+    "reported_precision_php": 1000,
+    "original_publication": "2025 Annual Financial Report for Local Government, Volume I, page 227",
+    "source_publisher": "Commission on Audit, as extracted by BetterGov.ph",
+    "verification": "secondary source. The COA website could not be read automatically.",
+    "official_catalog_url": "https://www.coa.gov.ph/reports/annual-financial-reports/",
+    "source_url": "https://audits.bettergov.ph/lgu/mun-lumban-laguna?fy=2025",
+    "checked_on": "2026-12-22"
+  },
+  {
+    "fiscal_year": 2025,
+    "label": "Audited expenses",
+    "amount_php": "178323000",
+    "reported_precision_php": 1000,
+    "original_publication": "2025 Annual Financial Report for Local Government, Volume I, page 227",
+    "source_publisher": "Commission on Audit, as extracted by BetterGov.ph",
+    "verification": "secondary source. The COA website could not be read automatically.",
+    "official_catalog_url": "https://www.coa.gov.ph/reports/annual-financial-reports/",
+    "source_url": "https://audits.bettergov.ph/lgu/mun-lumban-laguna?fy=2025",
+    "checked_on": "2026-12-22"
   }
 ]
