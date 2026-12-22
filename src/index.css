@@ -205,7 +205,7 @@ header nav a:hover { background: #EEF4FD; color: #0B4FB3 !important; }
 @media (max-width: 900px) {
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .council-others { grid-template-columns: minmax(0, 1fr); }
-  .news-lead .story-photo { flex: none; height: auto; aspect-ratio: 9 / 5; }
+  .news-lead .story-photo { flex: none; height: auto; aspect-ratio: 7 / 4; }
 }
 @media (max-width: 600px) {
   .grid-4 { gap: 28px 14px; }
