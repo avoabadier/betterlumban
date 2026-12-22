@@ -3,10 +3,9 @@ import { useParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import NotFound from './NotFound'
 import { charter, charterPage, guideFor, sectionOf, serviceById, type ServiceGuide as Guide } from '../lib/charter'
-import { townHall } from '../lib/data'
+import { mailTo } from '../lib/contact'
+import { townHall, treasurer } from '../lib/data'
 import { fmtDate, fmtPhp, NOT_LISTED } from '../lib/format'
-
-const REPORT_URL = 'https://github.com/avoabadier/betterlumban/issues/new'
 
 /** Short fee wording for the fact tile; the full label from the guide is shown below it. */
 function feeShort(f: Guide['fees']): string {
@@ -33,13 +32,14 @@ export default function ServiceGuide() {
     title: guide?.title ?? s.title, office: guide?.office ?? s.office, section: g.name, sectionId: g.id, sectionNum: g.num,
     page: s.listed_pdf_page, pageUrl: charterPage(s.listed_pdf_page), listedAs: s.title,
   }
-  // No office-by-office contact list was collected, so the general town hall line is shown.
+  // Only the Treasurer's Office publishes its own numbers. Other services show the town hall line.
+  const own = /Treasur/i.test(`${svc.office} ${s.office}`) ? treasurer : undefined
   const contact = {
-    label: 'Contact the municipality',
-    name: townHall.office,
+    label: own ? 'Contact the office' : 'Contact the municipality',
+    name: own?.office ?? townHall.office,
     address: townHall.address ?? NOT_LISTED,
     hours: townHall.hours ?? NOT_LISTED,
-    phones: townHall.phones.map((n) => ({ number: n, tel: n.replace(/[^\d+]/g, '') })),
+    phones: (own ?? townHall).phones.map((n) => ({ number: n, tel: n.replace(/[^\d+]/g, '') })),
     email: townHall.email ?? '',
     page: townHall.social_url ?? '',
     hasEmail: !!townHall.email,
@@ -60,7 +60,7 @@ export default function ServiceGuide() {
     charterPdf: charter.document_url,
     charterTitle: charter.title,
     checkedOn: fmtDate(guide?.checked_on ?? s.checked_on),
-    reportUrl: REPORT_URL,
+    reportUrl: mailTo(`Correction: ${svc.title} (service ${s.index_number})`),
     eyebrow: guide ? 'Service guide · ' + guide.category : 'Charter service',
     facts: guide
       ? [
@@ -94,7 +94,7 @@ export default function ServiceGuide() {
     },
   }
   return (
-    <Layout pageBg="#FFFFFF">
+    <Layout pageBg="#FFFFFF" title={svc.title}>
       <Body v={v} />
     </Layout>
   )
@@ -104,7 +104,7 @@ export default function ServiceGuide() {
 function Body({ v }: { v: any }) {
   return (<>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "32px 24px 72px", display: "flex", flexDirection: "column", gap: "28px" }}>
-<nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ fontSize: "14px", color: "#4A5A70" }}><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/services">Services</a> <span aria-hidden="true">/</span> <a href={`/services#${v.svc.sectionId}`}>{v.svc.section}</a> <span aria-hidden="true">/</span>{" "}{v.svc.title}</nav>
+<nav className="reveal crumbs" aria-label="Breadcrumb" data-rv="h0" style={{ fontSize: "14px", color: "#4A5A70" }}><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/services">Services</a> <span aria-hidden="true">/</span> <a href={`/services#${v.svc.sectionId}`}>{v.svc.section}</a> <span aria-hidden="true">/</span>{" "}{v.svc.title}</nav>
 <div className="reveal" data-rv="h1" style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "760px" }}>
 <span style={{ alignSelf: "flex-start", fontSize: "13px", fontWeight: "700", letterSpacing: "0.08em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>{v.eyebrow}</span>
 <h1 style={{ margin: "0", fontSize: "44px", lineHeight: "1.1", fontWeight: "700", letterSpacing: "-0.02em" }}>{v.svc.title}</h1>

@@ -28,6 +28,7 @@ export const routes = [
   page('/ordinances', () => import('./pages/Ordinances')),
   page('/transparency', () => import('./pages/Transparency')),
   page('/about', () => import('./pages/About')),
+  page('/site-info', () => import('./pages/SiteInfo')),
   page('*', () => import('./pages/NotFound')),
 ]
 

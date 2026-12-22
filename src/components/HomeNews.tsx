@@ -8,7 +8,8 @@ const SIDE = 3
 /** The grid is four across, so posts are added in fours. */
 const GRID_FIRST = 4
 const GRID_STEP = 8
-const TODAY = new Date().toISOString().slice(0, 10)
+/** Today in Lumban as YYYY-MM-DD, whatever the visitor's own time zone. */
+const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 
 const titleOf = (n: NewsUpdate) => n.display_headline || n.headline
 
@@ -43,7 +44,7 @@ export default function HomeNews() {
       <div className="sec-inner">
         <div className="reveal" data-rv="newsHead">
           <SectionHead id="newsTitle" title="News and updates" href="https://www.lumbanlaguna.com" link="Municipal website">
-            Announcements from the Municipality of Lumban. Each one opens the official post.
+            Announcements from the Municipality of Lumban, with headlines shortened by us. Each one opens the official post.
           </SectionHead>
         </div>
 

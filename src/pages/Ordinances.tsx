@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import Fuse from 'fuse.js'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import PageHero from '../components/PageHero'
 import SearchField from '../components/SearchField'
-import { SNAPSHOT_CHECKED_ON } from '../lib/data'
+import { MUNICIPAL_CHECKED_ON } from '../lib/data'
 import { fmtDate, plural, yearOf } from '../lib/format'
-import { authorKey, authorName, kindOf, OTHER, recordById, records, shortNumber, titleOf, topicOf, type Legislation } from '../lib/legislation'
+import { authorKey, authorName, dateOf, kindOf, noteFor, OTHER, recordById, records, repeatsMerged, shortNumber, titleOf, topicOf, type Legislation } from '../lib/legislation'
 import { scrollToElement } from '../lib/motion'
 import { officialPhoto, officialsCredit } from '../lib/photos'
 
@@ -18,7 +18,7 @@ const CONTACT_URL = 'https://www.lumbanlaguna.com/contact'
 type Kind = 'all' | 'ordinance' | 'resolution'
 const countOf = (kind: Kind) => (kind === 'all' ? records.length : records.filter((r) => r.type === kind).length)
 const KINDS: { id: Kind; label: string; figure: string; note: string }[] = [
-  { id: 'all', label: 'All records', figure: String(countOf('all')), note: 'Every record in the catalog' },
+  { id: 'all', label: 'All records', figure: String(countOf('all')), note: 'Ordinances and resolutions together' },
   { id: 'ordinance', label: 'Ordinances', figure: String(countOf('ordinance')), note: 'Local laws everyone in Lumban follows' },
   { id: 'resolution', label: 'Resolutions', figure: String(countOf('resolution')), note: 'Decisions, requests and recognitions' },
 ]
@@ -30,7 +30,7 @@ const DAILY_LIFE = [
   { id: 1726, title: 'Smoking and vaping', text: 'Cigarettes and vapes cannot be used, sold or advertised in certain places.' },
 ].flatMap((law) => { const record = recordById(law.id); return record ? [{ ...law, record }] : [] })
 
-const dates = records.map((r) => r.approved_on).filter((d): d is string => !!d).sort()
+const dates = records.map(dateOf).filter((d): d is string => !!d).sort()
 const YEARS = [...new Set(dates.map(yearOf))].reverse()
 const topicCounts = new Map<string, number>()
 for (const r of records) topicCounts.set(topicOf(r), (topicCounts.get(topicOf(r)) ?? 0) + 1)
@@ -55,7 +55,10 @@ function search(q: string): Legislation[] {
 }
 
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const monthOf = (r: Legislation) => (r.approved_on ? MONTH.format(new Date(r.approved_on.slice(0, 10) + 'T00:00:00Z')) : 'No date listed')
+const monthOf = (r: Legislation) => {
+  const date = dateOf(r)
+  return date ? MONTH.format(new Date(date.slice(0, 10) + 'T00:00:00Z')) : 'No date listed'
+}
 
 function byMonth(rows: Legislation[]) {
   const groups: { month: string; rows: Legislation[] }[] = []
@@ -70,9 +73,14 @@ function byMonth(rows: Legislation[]) {
 
 type Option = { value: string; label: string; count: number }
 
+/** Every visit starts fresh, also when a link leads from this page to this page with another search. */
 export default function Ordinances() {
   const [params] = useSearchParams()
-  const linked = params.get('q') ?? ''
+  const { key } = useLocation()
+  return <Catalog key={key} linked={params.get('q') ?? ''} />
+}
+
+function Catalog({ linked }: { linked: string }) {
   const [q, setQ] = useState(linked)
   const [kind, setKind] = useState<Kind>('all')
   const [year, setYear] = useState('')
@@ -86,7 +94,7 @@ export default function Ordinances() {
   const [target, setTarget] = useState<number | null>(null)
 
   const found = useMemo(() => search(q).filter((r) => kind === 'all' || r.type === kind), [q, kind])
-  const inYear = (r: Legislation, y: string) => !y || yearOf(r.approved_on) === y
+  const inYear = (r: Legislation, y: string) => !y || yearOf(dateOf(r)) === y
   const inTopic = (r: Legislation, t: string) => !t || topicOf(r) === t
   const matches = found.filter((r) => inYear(r, year) && inTopic(r, topic))
   const filtered = !!(q.trim() || year || topic)
@@ -116,7 +124,7 @@ export default function Ordinances() {
     <Layout pageBg="#FFFFFF" footerTop="#EEF4FD">
       <PageHero
         crumb="Ordinances" title="Ordinances and resolutions"
-        lead={`Everything the Sangguniang Bayan has passed since January ${YEARS[YEARS.length - 1]}, searchable in one place.`}
+        lead={`What the Sangguniang Bayan has passed since ${YEARS[YEARS.length - 1]}, as listed on the municipal website, searchable in one place.`}
         aside={<SearchField id="legSearch" label="Search by topic, place, councilor or number" value={q} onChange={(value) => change(() => setQ(value))} placeholder="Try “Rizal Street” or “scholarship”" />}
         tabsLabel="Kind of record"
         tabs={KINDS.map((k) => ({ ...k, selected: kind === k.id, pick: () => change(() => setKind(k.id)) }))}
@@ -131,7 +139,7 @@ export default function Ordinances() {
                 <button key={law.id} type="button" onClick={() => showLaw(law.id)}>
                   <strong>{law.title}</strong>
                   <span>{law.text}</span>
-                  <small>{kindOf(law.record)} {shortNumber(law.record)}, {fmtDate(law.record.approved_on)}</small>
+                  <small>{kindOf(law.record)} {shortNumber(law.record)}, {fmtDate(dateOf(law.record))}</small>
                 </button>
               ))}
             </div>
@@ -164,11 +172,12 @@ export default function Ordinances() {
                 ))}
               </div>
             ))}
-            {matches.length === 0 ? <p className="record-none">Nothing matches that search. Try a shorter word, or the Filipino term, since many official titles are in Filipino.</p> : null}
+            {matches.length === 0 ? <p className="record-none">Nothing matches that search. Try a shorter word, or the Filipino term, because some official titles are in Filipino.</p> : null}
             {matches.length > limit ? <button type="button" className="line-btn" onClick={() => setLimit((n) => n + PAGE)}>Show {Math.min(PAGE, matches.length - limit)} more</button> : null}
             <p className="fine">
-              Volunteers write the short titles, which are not legal text. Records without one show the official title.
-              Covers {fmtDate(dates[0])} to {fmtDate(dates[dates.length - 1])}. Source: lumbanlaguna.com, checked {fmtDate(SNAPSHOT_CHECKED_ON)}.
+              The short titles are ours, not legal text. Records without one show the official title.
+              {repeatsMerged} repeated listings are combined.
+              Covers {fmtDate(dates[0])} to {fmtDate(dates[dates.length - 1])}. Source: lumbanlaguna.com, checked {fmtDate(MUNICIPAL_CHECKED_ON)}.
               {officialsCredit ? ` Portraits: ${officialsCredit}.` : ''}
             </p>
           </div>
@@ -183,6 +192,8 @@ function Record({ record: r, open, onToggle }: { record: Legislation; open: bool
   const title = titleOf(r)
   const topic = topicOf(r)
   const people = [...r.authors.map((name) => ({ name, role: 'Author' })), ...r.coauthors.map((name) => ({ name, role: 'Co-author' }))]
+  const note = noteFor(r)
+  const date = dateOf(r)
   const byline = people.length ? authorName(people[0].name) + (people.length > 1 ? ` and ${people.length - 1} more` : '') : ''
   return (
     <article className="record" id={id}>
@@ -190,13 +201,14 @@ function Record({ record: r, open, onToggle }: { record: Legislation; open: bool
         <span className="record-no">{kindOf(r)} {shortNumber(r)}</span>
         <span className="record-text">
           <span className={open || title.length < SHORT_TITLE ? 'record-title' : 'record-title is-cut'}>{title}</span>
-          <span className="record-meta">{[r.approved_on && fmtDate(r.approved_on), byline, topic !== OTHER && topic].filter(Boolean).join(' · ')}</span>
+          <span className="record-meta">{[date && (note ? `Likely ${fmtDate(date)}` : fmtDate(date)), byline, topic !== OTHER && topic].filter(Boolean).join(' · ')}</span>
         </span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open ? (
         <div className="record-more" id={`${id}-more`}>
           <div><h3>Official title</h3><p>{r.title}</p></div>
+          {note ? <div><h3>About the date</h3><p>{note.note}</p></div> : null}
           {people.length ? (
             <ul>
               {people.map((p) => {

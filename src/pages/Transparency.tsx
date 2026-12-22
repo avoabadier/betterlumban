@@ -9,7 +9,6 @@ import {
   dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs,
   type BudgetItem, type DpwhProject, type Program,
 } from '../lib/spending'
-import { SNAPSHOT_CHECKED_ON } from '../lib/data'
 import { fmtDate, fmtPhp, fmtPhpShort, listingCase, NOT_LISTED, plural, yearOf } from '../lib/format'
 
 const LTP_URL = 'https://lovethephilippines.com/data'
@@ -108,7 +107,7 @@ export default function Transparency() {
   const TABS: { id: Tab; label: string; figure: string; note: string }[] = [
     { id: 'budget', label: 'Budget', figure: fmtPhpShort(newest.amount_php), note: `General Fund for ${newest.fiscal_year}` },
     { id: 'projects', label: 'Projects', figure: String(projects.length), note: 'DPWH contracts in Lumban' },
-    { id: 'awards', label: 'Contracts', figure: fmtPhpShort(sum(awards)), note: `${awards.length} municipal awards since ${AWARD_YEARS[AWARD_YEARS.length - 1]}` },
+    { id: 'awards', label: 'Contracts', figure: fmtPhpShort(sum(awards)), note: `${awards.length} municipal awards, ${AWARD_YEARS[AWARD_YEARS.length - 1]} to ${AWARD_YEARS[0]}` },
   ]
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'budget'
 
@@ -116,7 +115,7 @@ export default function Transparency() {
     <Layout pageBg="#FFFFFF" footerTop="#0B3F8F">
       <PageHero
         crumb="Transparency" title="Where public money goes" tabsLabel="Section"
-        lead="The town’s budget, the national projects being built here, and what the municipality buys, with links to the sources."
+        lead="The town’s budget, national projects here, and what the municipality buys, with links to the sources."
         tabs={TABS.map((t) => ({
           ...t, selected: t.id === tab,
           pick: () => setParams(t.id === 'budget' ? {} : { tab: t.id }, { replace: true, preventScrollReset: true }),
@@ -208,13 +207,13 @@ function Projects() {
       <section aria-labelledby="projectsTitle" className="sec">
         <div className="sec-inner">
           <div className="sec-title">
-            <h2 id="projectsTitle">National projects being built in Lumban</h2>
+            <h2 id="projectsTitle">National projects in Lumban</h2>
             <p>These are DPWH contracts, paid for by the national government, as listed on {fmtDate(projects[0].snapshot_retrieved_on)}.</p>
           </div>
           <Chips label="Project status" value={status} onPick={setStatus}
             options={['', ...STATUSES].map((s) => ({ value: s, label: `${s || 'All'} ${projects.filter((p) => !s || statusOf(p) === s).length}` }))} />
           <div className="projects">{shown.map((p) => <Project key={p.dpwh_contract_id} project={p} />)}</div>
-          <p className="note">Status and progress are shown as DPWH lists them, so a project can read 100% and still be marked ongoing. Data: DPWH, through <a href={LTP_URL}>Love the Philippines</a>, CC BY 4.0.</p>
+          <p className="note">Status and progress are shown as DPWH lists them, so a project can read 100% and still be marked ongoing. Source: <a href="https://transparency.dpwh.gov.ph">DPWH</a>, from the copy cleaned by <a href={LTP_URL}>Love the Philippines</a> (CC BY 4.0).</p>
         </div>
       </section>
 
@@ -286,7 +285,7 @@ function Contracts() {
         <div className="sec-inner figure-split">
           <div>
             <h2 id="awardsTitle">What the municipality has bought and built</h2>
-            <p>From {monthOf(awards[awards.length - 1].awarded_on)} to {monthOf(awards[0].awarded_on)}, the town listed {awards.length} contracts worth {fmtPhp(sum(awards))}. Pick a category to see only those contracts.</p>
+            <p>From {monthOf(awards[awards.length - 1].awarded_on)} to {monthOf(awards[0].awarded_on)}, we found {awards.length} contracts worth {fmtPhp(sum(awards))}. Pick a category to see only those contracts.</p>
           </div>
           <div className="bars bars-pick" role="group" aria-label="Contracts by category">
             {totals.map((t) => (
@@ -322,7 +321,7 @@ function Contracts() {
             </table>
           ) : null}
           {matches.length > rows.length ? <button type="button" className="line-btn" onClick={() => setAll(true)}>Show all {matches.length}</button> : null}
-          <p className="note">An award is the contract amount, not proof of payment. Data: PhilGEPS, through <a href={LTP_URL}>Love the Philippines</a>, CC BY 4.0, checked {fmtDate(SNAPSHOT_CHECKED_ON)}.</p>
+          <p className="note">An award is the contract amount, not proof of payment. This list ends in {monthOf(awards[0].awarded_on)} and some awards may be missing, so the totals are not everything the town has bought. Source: <a href="https://open.philgeps.gov.ph">PhilGEPS</a>, from the copy cleaned by <a href={LTP_URL}>Love the Philippines</a> (CC BY 4.0), checked {fmtDate(awards[0].checked_on)}.</p>
         </div>
       </section>
     </>
