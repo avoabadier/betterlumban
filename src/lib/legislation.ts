@@ -1,5 +1,6 @@
 import legislationJson from '../../data/legislation.json' with { type: 'json' }
 import plainTitles from '../../data/plain-titles.json' with { type: 'json' }
+import recordNotes from '../../data/record-notes.json' with { type: 'json' }
 import { nameCase } from './format.ts'
 
 export type Legislation = {
@@ -8,11 +9,51 @@ export type Legislation = {
   request_copy_url: string | null; source_url: string; checked_on: string
 }
 
-/** Newest first by approval date, then by record id. */
-export const records = [...(legislationJson as Legislation[])].sort((a, b) =>
-  (b.approved_on ?? '').localeCompare(a.approved_on ?? '') || b.municipal_record_id - a.municipal_record_id)
+const plain = new Map(plainTitles.map((t) => [t.municipal_record_id, t.plain_title]))
 
-export const recordById = (id: number) => records.find((r) => r.municipal_record_id === id)
+/** Records whose listed date does not fit the numbers around them, with the likely date and why. */
+const notes = new Map(recordNotes.map((n) => [n.municipal_record_id, n]))
+export const noteFor = (r: Legislation) => notes.get(r.municipal_record_id)
+/** The date used for sorting and grouping: the likely one when the listed date looks wrong. */
+export const dateOf = (r: Legislation) => noteFor(r)?.likely_approved_on ?? r.approved_on
+
+/** Some catalog entries mix in Cyrillic letters that look like Latin ones, which breaks search. */
+const LOOKALIKES: Record<string, string> = {
+  А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', У: 'Y', Х: 'X', І: 'I', Д: 'D',
+  а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', і: 'i',
+}
+const latin = (s: string) => s.replace(/[\u0400-\u04ff]/g, (c) => LOOKALIKES[c] ?? c)
+
+/** A 2023 resolution that the catalog dates 2026: outside the years covered here. */
+const OUT_OF_RANGE = new Set([1567])
+
+/**
+ * The catalog lists some records twice. Entries with the same type, number and date become one:
+ * the copy with a document or a short title is kept, and the other ids still lead to it.
+ */
+const mergedInto = new Map<number, Legislation>()
+function mergeRepeats(all: Legislation[]): Legislation[] {
+  const groups = new Map<string, Legislation[]>()
+  for (const r of all) {
+    const key = [r.type, r.number.toUpperCase().replace(/[^A-Z0-9]/g, ''), r.approved_on].join('|')
+    groups.set(key, [...(groups.get(key) ?? []), r])
+  }
+  const rank = (r: Legislation) => Number(!!r.document_url) * 2 + Number(plain.has(r.municipal_record_id))
+  return [...groups.values()].map((group) => {
+    const [kept, ...repeats] = [...group].sort((a, b) => rank(b) - rank(a) || a.municipal_record_id - b.municipal_record_id)
+    for (const r of repeats) mergedInto.set(r.municipal_record_id, kept)
+    return kept
+  })
+}
+
+/** Newest first by approval date, then by record id. */
+export const records = mergeRepeats((legislationJson as Legislation[])
+  .filter((r) => !OUT_OF_RANGE.has(r.municipal_record_id))
+  .map((r) => ({ ...r, title: latin(r.title), number: latin(r.number) })))
+  .sort((a, b) => (dateOf(b) ?? '').localeCompare(dateOf(a) ?? '') || b.municipal_record_id - a.municipal_record_id)
+export const repeatsMerged = mergedInto.size
+
+export const recordById = (id: number) => mergedInto.get(id) ?? records.find((r) => r.municipal_record_id === id)
 
 export const kindOf = (r: Legislation) => r.type.charAt(0).toUpperCase() + r.type.slice(1)
 export const shortNumber = (r: Legislation) => /\d+(-[A-Z])?/.exec(r.number)?.[0] ?? ''
@@ -22,8 +63,6 @@ export const authorKey = (name: string) => name.replace(/^HON\.\s*/i, '').trim()
 export const authorName = (name: string) => nameCase(authorKey(name)).replace(/,\s*Jr\./, ' Jr.')
 
 /* ---------- Titles ---------- */
-
-const plain = new Map(plainTitles.map((t) => [t.municipal_record_id, t.plain_title]))
 
 const PROPER = new Map(`Lumban Laguna Lumbeño Lumbeños Burdang Caliraya Pagsanjan Rizal Mabini Santa Cruz Sta Sto Niño
   Philippines Philippine Pilipinas Republic President Senator Governor Congress Manila Lalawigan
@@ -57,7 +96,7 @@ function tidyTitle(title: string): string {
   return cap(cased)
 }
 
-/** The short title a volunteer wrote (data/plain-titles.json), or the official one in sentence case. */
+/** The short title written for this site (data/plain-titles.json), or the official one in sentence case. */
 export function titleOf(r: Legislation): string {
   let title = titles.get(r)
   if (title === undefined) titles.set(r, title = plain.get(r.municipal_record_id) ?? tidyTitle(r.title))

@@ -1,4 +1,4 @@
-/** The Citizen's Charter and the step-by-step guides written from it (guides checked 2026-12-03). */
+/** The Citizen's Charter and the step-by-step guides written from it (checked 2026-12-22). */
 import charterServicesJson from '../../data/charter-services.json'
 import citizensCharterJson from '../../data/citizens-charter.json'
 import guidesJson from '../../data/service-guides.json'
@@ -6,7 +6,9 @@ import { slug } from './format'
 
 export type CharterService = {
   index_number: number; title: string; office: string | null; section_as_listed: string | null
-  listed_pdf_page: number; source_url: string; index_source_url: string; checked_on: string
+  listed_pdf_page: number; source_url: string;
+  /** Everyday words for the service that its Charter title does not use, such as "cedula". */
+  search_words?: string[]; index_source_url: string; checked_on: string
 }
 export type CitizensCharter = { title: string; contact_as_listed: string; document_url: string; source_url: string; checked_on: string }
 export type GuideRequirement = { item: string; where_to_get?: string; when?: string }

@@ -9,7 +9,7 @@
     "hours": "Monday to Friday, 8:00 a.m. to 5:00 p.m.",
     "social_url": "https://www.facebook.com/LumbanLagunaOfficial",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   },
   {
@@ -19,7 +19,7 @@
     ],
     "kind": "hotline",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   },
   {
@@ -29,7 +29,7 @@
     ],
     "kind": "hotline",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   },
   {
@@ -40,30 +40,31 @@
     ],
     "kind": "hotline",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   },
   {
     "office": "Bureau of Fire Protection",
     "phones": [
-      "557-0771",
+      "(049) 557-0771",
       "0951-294-9285"
     ],
     "kind": "hotline",
-    "note": "The landline is listed without an area code.",
+    "note": "The municipal website lists the landline without its area code. 049 is the code for Laguna.",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   },
   {
-    "office": "Lumban Rural Health Unit",
+    "office": "Lumban Super Health Center (Rural Health Unit)",
     "phones": [
       "0948-859-3800"
     ],
     "kind": "hotline",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
-    "verification": "listed on municipal website"
+    "checked_on": "2026-12-22",
+    "verification": "listed on municipal website",
+    "note": "A May 2026 ordinance renamed the Rural Health Unit and moved its address to Cabreza Street, Barangay Lewin."
   },
   {
     "office": "First Laguna Electric Cooperative (FLECO)",
@@ -73,7 +74,19 @@
     ],
     "kind": "hotline",
     "source_url": "https://www.lumbanlaguna.com/contact",
-    "checked_on": "2026-12-02",
+    "checked_on": "2026-12-22",
+    "verification": "listed on municipal website"
+  },
+  {
+    "office": "Office of the Municipal Treasurer",
+    "phones": [
+      "(049) 253-5277",
+      "0917-717-9908"
+    ],
+    "kind": "office",
+    "note": "For property tax and other payments.",
+    "source_url": "https://www.lumbanlaguna.com/news/29",
+    "checked_on": "2026-12-22",
     "verification": "listed on municipal website"
   }
 ]

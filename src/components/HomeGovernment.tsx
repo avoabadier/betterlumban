@@ -1,5 +1,5 @@
 import { latest, total } from 'virtual:latest-records'
-import { officials, SNAPSHOT_CHECKED_ON } from '../lib/data'
+import { officials, MUNICIPAL_CHECKED_ON } from '../lib/data'
 import { fmtDate } from '../lib/format'
 import { isExecutive } from '../lib/people'
 import { officialsCredit } from '../lib/photos'
@@ -38,7 +38,7 @@ export default function HomeGovernment() {
           </div>
         </div>
         <p className="fine">
-          Volunteers shorten the titles into plain language. Open one for the full title as passed. Source: lumbanlaguna.com, checked {fmtDate(SNAPSHOT_CHECKED_ON)}.
+          These short titles are ours, not legal text. Open one for the full title as passed. Source: lumbanlaguna.com, checked {fmtDate(MUNICIPAL_CHECKED_ON)}.
           {officialsCredit ? ` Portraits: ${officialsCredit}.` : ''}
         </p>
       </div>

@@ -6,9 +6,9 @@
     "published_on": "2026-11-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/67",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Chest X-ray service announced at Lumban Super Health Center",
-    "summary": "The municipality and Rural Health Unit announced a chest X-ray service. The official post lists the clinic schedule, fees, and when results are available.",
+    "summary": "Chest X-rays are done on Wednesdays and Thursdays, 8:00 a.m. to 4:00 p.m., for ₱150 or ₱200 depending on the view. Results are ready the next day.",
     "category": "Health"
   },
   {
@@ -18,7 +18,7 @@
     "published_on": "2026-11-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/66",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Mud cleared from the national highway in Maytalang I",
     "summary": "The municipality reported that crews and the Bureau of Fire Protection cleared mud from the highway to reduce the risk of road accidents.",
     "category": "Public works"
@@ -30,7 +30,7 @@
     "published_on": "2026-04-15",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/65",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Lumban announces certification for its community rehabilitation program",
     "summary": "The municipality reported that the Department of Health certified its Community-Based Drug Rehabilitation Program.",
     "category": "Health"
@@ -42,7 +42,7 @@
     "published_on": "2026-04-15",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/63",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Lumban marks turnover of 2024 community monitoring data",
     "summary": "The municipality reported a turnover ceremony for its 2024 Community-Based Monitoring System data, which supports local planning and service delivery.",
     "category": "Governance"
@@ -54,7 +54,7 @@
     "published_on": "2026-03-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/62",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Akay ni Gob Botika opens in Lumban",
     "summary": "The municipality announced the opening of a pharmacy under a Laguna provincial program intended to provide free medicines to residents.",
     "category": "Health"
@@ -66,7 +66,7 @@
     "published_on": "2026-03-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/60",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Lumban joins youth engagement forum in Pila",
     "summary": "The municipal mayor and youth participants from Lumban joined a workshop and forum on local governance in Pila, Laguna.",
     "category": "Community"
@@ -78,7 +78,7 @@
     "published_on": "2026-03-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/59",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "EU ambassador visits Lumban to learn about local embroidery",
     "summary": "The municipality reported a visit by the European Union ambassador that included a demonstration of Lumban embroidery.",
     "category": "Culture"
@@ -90,7 +90,7 @@
     "published_on": "2026-03-24",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/58",
-    "checked_on": "2026-12-03",
+    "checked_on": "2026-12-22",
     "display_headline": "Pamanang Lumbeño invited youth to arts activities",
     "summary": "The March announcement invited young people in Lumban to register for activities in embroidery, music, painting, and dance.",
     "category": "Culture",
@@ -103,7 +103,9 @@
     "published_on": "2026-03-24",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/57",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Lumban holds its National Women’s Month parade"
   },
   {
     "municipal_news_id": 54,
@@ -112,7 +114,9 @@
     "published_on": "2026-03-24",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/54",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Lumban joins Purple Wednesday for National Women’s Month"
   },
   {
     "municipal_news_id": 53,
@@ -121,7 +125,9 @@
     "published_on": "2026-03-24",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/53",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Mayor Raga wears a Filipiniana by Berches Barong at the Anilag Festival"
   },
   {
     "municipal_news_id": 52,
@@ -130,7 +136,9 @@
     "published_on": "2026-03-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/52",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Mayor Raga completes a Robredo Foundation leadership fellowship"
   },
   {
     "municipal_news_id": 51,
@@ -139,7 +147,9 @@
     "published_on": "2026-03-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/51",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "New Lumban Tourism Council officers take their oath"
   },
   {
     "municipal_news_id": 50,
@@ -148,7 +158,9 @@
     "published_on": "2026-03-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/50",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Municipal offices had no onsite work on March 20, 2026 for Eid’l Fitr"
   },
   {
     "municipal_news_id": 49,
@@ -157,7 +169,9 @@
     "published_on": "2026-03-12",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/49",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "New doctors join the Rural Health Unit"
   },
   {
     "municipal_news_id": 48,
@@ -166,7 +180,9 @@
     "published_on": "2026-03-12",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/48",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Animal Bite Treatment Center opens at the Super Health Center"
   },
   {
     "municipal_news_id": 47,
@@ -175,7 +191,9 @@
     "published_on": "2026-03-12",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/47",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Fire Prevention Month reminder from the municipality"
   },
   {
     "municipal_news_id": 46,
@@ -184,7 +202,9 @@
     "published_on": "2026-03-12",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/46",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Free anti-rabies vaccine offered in March 2026"
   },
   {
     "municipal_news_id": 45,
@@ -193,7 +213,9 @@
     "published_on": "2026-03-12",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/45",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Blood donation drive set for March 24, 2026"
   },
   {
     "municipal_news_id": 44,
@@ -202,7 +224,9 @@
     "published_on": "2026-03-02",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/44",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Public consultation called on proposed land and building values"
   },
   {
     "municipal_news_id": 43,
@@ -211,7 +235,9 @@
     "published_on": "2026-03-02",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/43",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Education",
+    "display_headline": "Career guidance held at Lumban Senior High School"
   },
   {
     "municipal_news_id": 42,
@@ -220,7 +246,9 @@
     "published_on": "2026-03-02",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/42",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Lumban marks National Women’s Month 2026"
   },
   {
     "municipal_news_id": 41,
@@ -229,7 +257,9 @@
     "published_on": "2026-03-02",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/41",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Late vaccine delivery changes the animal bite center’s schedule"
   },
   {
     "municipal_news_id": 40,
@@ -238,7 +268,9 @@
     "published_on": "2026-02-23",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/40",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Lumban renews its support for the internal peace and security program"
   },
   {
     "municipal_news_id": 39,
@@ -247,7 +279,9 @@
     "published_on": "2026-02-05",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/39",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Lumban named a top eLGU implementer in CALABARZON"
   },
   {
     "municipal_news_id": 38,
@@ -256,7 +290,9 @@
     "published_on": "2026-02-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/38",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Disaster office receives a new ₱2.2 million boom truck"
   },
   {
     "municipal_news_id": 37,
@@ -265,7 +301,9 @@
     "published_on": "2026-02-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/37",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Agriculture",
+    "display_headline": "Kubota representatives discuss possible help for Lumban farmers"
   },
   {
     "municipal_news_id": 36,
@@ -274,7 +312,9 @@
     "published_on": "2026-02-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/36",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "February message from the municipality"
   },
   {
     "municipal_news_id": 35,
@@ -283,7 +323,9 @@
     "published_on": "2026-02-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/35",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Education",
+    "display_headline": "DepEd honors Lumban with a 2025 Busilak Award"
   },
   {
     "municipal_news_id": 34,
@@ -292,7 +334,9 @@
     "published_on": "2026-02-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/34",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Department heads report their monthly accomplishments"
   },
   {
     "municipal_news_id": 33,
@@ -301,7 +345,9 @@
     "published_on": "2026-01-26",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/33",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "National Bible Week contest winners recognized at the flag ceremony"
   },
   {
     "municipal_news_id": 32,
@@ -310,7 +356,9 @@
     "published_on": "2026-01-26",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/32",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Devotees join the San Sebastian fluvial procession"
   },
   {
     "municipal_news_id": 31,
@@ -319,7 +367,9 @@
     "published_on": "2026-01-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/31",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Work begins on a new Lumban tourism brochure"
   },
   {
     "municipal_news_id": 30,
@@ -328,7 +378,9 @@
     "published_on": "2026-01-16",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/30",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Emergency teams plan for the 2026 town fiesta"
   },
   {
     "municipal_news_id": 29,
@@ -337,7 +389,10 @@
     "published_on": "2026-01-06",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/29",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Services",
+    "display_headline": "2026 property tax can be paid in four installments",
+    "summary": "The fourth installment is due on or before December 31, 2026, with no penalty."
   },
   {
     "municipal_news_id": 28,
@@ -346,7 +401,9 @@
     "published_on": "2026-01-06",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/28",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Schedule of the 448th town fiesta, January 2026"
   },
   {
     "municipal_news_id": 27,
@@ -355,7 +412,9 @@
     "published_on": "2026-01-06",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/27",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Services",
+    "display_headline": "Business One-Stop Shop opens for 2026 permits"
   },
   {
     "municipal_news_id": 26,
@@ -364,7 +423,9 @@
     "published_on": "2025-12-15",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/26",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Lumban youth join a World AIDS Day talk"
   },
   {
     "municipal_news_id": 25,
@@ -373,7 +434,9 @@
     "published_on": "2025-12-15",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/25",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Environment",
+    "display_headline": "Towns meet in Lumban on managing the Pagsanjan sub-basin"
   },
   {
     "municipal_news_id": 24,
@@ -382,7 +445,9 @@
     "published_on": "2025-12-15",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/24",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Peace and order council holds its last quarterly meeting of 2025"
   },
   {
     "municipal_news_id": 23,
@@ -391,7 +456,9 @@
     "published_on": "2025-12-10",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/23",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Rural Health Unit honored for its blood collection"
   },
   {
     "municipal_news_id": 22,
@@ -400,7 +467,9 @@
     "published_on": "2025-12-05",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/22",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Environment",
+    "display_headline": "Bread traded for every 5 kilograms of shredded plastic waste"
   },
   {
     "municipal_news_id": 21,
@@ -409,7 +478,9 @@
     "published_on": "2025-12-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/21",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Cultural mapping workshop ends after four days"
   },
   {
     "municipal_news_id": 20,
@@ -418,7 +489,9 @@
     "published_on": "2025-12-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/20",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Barangay officials attend an orientation on drug clearing and barangay justice"
   },
   {
     "municipal_news_id": 19,
@@ -427,7 +500,9 @@
     "published_on": "2025-12-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/19",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Agriculture",
+    "display_headline": "Coconut farmers receive salt fertilizer"
   },
   {
     "municipal_news_id": 18,
@@ -436,7 +511,9 @@
     "published_on": "2025-12-01",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/18",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Education",
+    "display_headline": "Students train on online child protection and leadership"
   },
   {
     "municipal_news_id": 17,
@@ -445,7 +522,9 @@
     "published_on": "2025-12-01",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/17",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Mayor and councilor attend a DOH recovery conference"
   },
   {
     "municipal_news_id": 16,
@@ -454,7 +533,9 @@
     "published_on": "2025-12-01",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/16",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "New People’s Law Enforcement Board members take their oath"
   },
   {
     "municipal_news_id": 14,
@@ -463,7 +544,9 @@
     "published_on": "2025-12-01",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/14",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Health",
+    "display_headline": "Blood donation drive set for December 22, 2025"
   },
   {
     "municipal_news_id": 13,
@@ -472,7 +555,9 @@
     "published_on": "2025-12-01",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/13",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Christmas lighting ceremony at the municipal building"
   },
   {
     "municipal_news_id": 12,
@@ -481,7 +566,9 @@
     "published_on": "2025-11-03",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/12",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Environment",
+    "display_headline": "“No segregation, no collection” rule takes effect on November 3, 2025"
   },
   {
     "municipal_news_id": 11,
@@ -490,7 +577,9 @@
     "published_on": "2025-10-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/11",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Lumban celebrates Elderly Filipino Week 2025"
   },
   {
     "municipal_news_id": 10,
@@ -499,7 +588,9 @@
     "published_on": "2025-10-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/10",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Population and development plan presented in Lumban"
   },
   {
     "municipal_news_id": 9,
@@ -508,7 +599,9 @@
     "published_on": "2025-10-30",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/9",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Economy",
+    "display_headline": "Lumban joins the Likhang Laguna creative industry agreement"
   },
   {
     "municipal_news_id": 8,
@@ -517,7 +610,9 @@
     "published_on": "2025-10-27",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/8",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Environment",
+    "display_headline": "“No segregation, no collection” policy launched"
   },
   {
     "municipal_news_id": 7,
@@ -526,7 +621,9 @@
     "published_on": "2025-10-21",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/7",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Education",
+    "display_headline": "Officials inspect Lumban National High School buildings"
   },
   {
     "municipal_news_id": 6,
@@ -535,7 +632,9 @@
     "published_on": "2025-10-21",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/6",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Governance",
+    "display_headline": "Mayor Raga reports on the first 100 days in office"
   },
   {
     "municipal_news_id": 5,
@@ -544,7 +643,9 @@
     "published_on": "2025-10-07",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/5",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Safety",
+    "display_headline": "Barangay captains meet to prepare for Typhoon Opong"
   },
   {
     "municipal_news_id": 4,
@@ -553,7 +654,9 @@
     "published_on": "2025-10-07",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/4",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Burdang Lumban Festival wins a national tourism award"
   },
   {
     "municipal_news_id": 3,
@@ -562,7 +665,10 @@
     "published_on": "2025-10-07",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/3",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Culture",
+    "display_headline": "Burdang Lumban Festival wins a national tourism award",
+    "duplicate_of": 4
   },
   {
     "municipal_news_id": 2,
@@ -571,7 +677,9 @@
     "published_on": "2025-10-07",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/2",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Agriculture",
+    "display_headline": "Seminar held on slaughtering and handling meat safely"
   },
   {
     "municipal_news_id": 1,
@@ -580,6 +688,8 @@
     "published_on": "2025-10-07",
     "source_publisher": "Municipality of Lumban",
     "source_url": "https://www.lumbanlaguna.com/news/1",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22",
+    "category": "Community",
+    "display_headline": "Mayor visits Barangay Wawa’s center and daycare"
   }
 ]

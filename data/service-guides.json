@@ -32,7 +32,7 @@
       33
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=33",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 15,
@@ -80,7 +80,7 @@
       38
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=37",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 23,
@@ -94,10 +94,12 @@
         "item": "PSA or local copy of the birth certificate"
       },
       {
-        "item": "Certificate of No Marriage (CENOMAR)"
+        "item": "Certificate of No Marriage (CENOMAR)",
+        "where_to_get": "Philippine Statistics Authority (PSA)"
       },
       {
-        "item": "Premarital counseling certificate, one copy"
+        "item": "Premarital counseling certificate, one copy",
+        "where_to_get": "Municipal Population Office"
       },
       {
         "item": "Community Tax Certificate",
@@ -147,7 +149,7 @@
     },
     "processing_time": {
       "minutes_as_listed": 85,
-      "note": "The Charter also lists a 10-day posting period. The Civil Registrar gives the release date."
+      "note": "The Charter also lists a 10-day posting period. The Civil Registrar gives the release date. Once issued, the license is valid anywhere in the Philippines for 120 days."
     },
     "steps": [
       "Visit the Local Civil Registrar for the checklist, forms, and briefing.",
@@ -162,7 +164,7 @@
       52
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=50",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 25,
@@ -202,7 +204,7 @@
       55
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=54",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 31,
@@ -217,7 +219,8 @@
         "where_to_get": "Business Permit and Licensing Office"
       },
       {
-        "item": "Barangay clearance, one photocopy"
+        "item": "Barangay clearance, one photocopy",
+        "where_to_get": "Business Permit and Licensing Office"
       },
       {
         "item": "Community Tax Certificate"
@@ -239,12 +242,13 @@
         "where_to_get": "Business owner"
       },
       {
-        "item": "Proof of real property tax payment (amilyar) or a lease contract"
+        "item": "Proof of real property tax payment (amilyar) or a lease contract",
+        "where_to_get": "Municipal Treasurer"
       }
     ],
     "fees": {
       "kind": "assessed",
-      "label": "The office assesses business tax and applicable permit and inspection fees under Lumban’s revenue code."
+      "label": "The office assesses business tax and applicable permit and inspection fees under Lumban’s revenue code. The Charter’s sample renewal for a barong shop totals ₱4,677."
     },
     "processing_time": {
       "minutes_as_listed": 25,
@@ -262,7 +266,7 @@
       67
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=65",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 32,
@@ -277,7 +281,8 @@
         "where_to_get": "Business Permit and Licensing Office"
       },
       {
-        "item": "Barangay clearance, one photocopy"
+        "item": "Barangay clearance, one photocopy",
+        "where_to_get": "Business Permit and Licensing Office"
       },
       {
         "item": "Community Tax Certificate",
@@ -309,7 +314,7 @@
     ],
     "fees": {
       "kind": "assessed",
-      "label": "The office assesses the permit and applicable charges under Lumban’s revenue code."
+      "label": "The office assesses the permit and applicable charges under Lumban’s revenue code. The Charter’s sample for a new barong shop totals ₱3,315."
     },
     "processing_time": {
       "minutes_as_listed": 30,
@@ -327,7 +332,7 @@
       70
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=68",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 33,
@@ -364,7 +369,7 @@
       72
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=72",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 34,
@@ -408,7 +413,7 @@
       73
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=72",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 35,
@@ -449,7 +454,7 @@
       74
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=73",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   },
   {
     "charter_index_number": 48,
@@ -507,7 +512,7 @@
     },
     "processing_time": {
       "minutes_as_listed": 31,
-      "note": "The Charter prints 31 minutes as its total. Its eight listed steps add up to 35 minutes. Confirm timing with the Engineering Office."
+      "note": "The Charter prints 31 minutes as its total. Its eight listed steps add up to 35 minutes. Confirm timing with the Engineering Office. The permit lapses if work does not start within one year."
     },
     "steps": [
       "Get the application forms from the Office of the Municipal Engineer.",
@@ -521,6 +526,6 @@
       110
     ],
     "source_url": "https://www.lumbanlaguna.com/attachments/downloadabledocs/1794793587.pdf#page=109",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-22"
   }
 ]

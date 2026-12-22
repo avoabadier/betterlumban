@@ -3,17 +3,20 @@
  * works with no server. The larger ones have a file each (charter.ts, news.ts, legislation.ts,
  * spending.ts), so a page downloads only the data it shows.
  *
- * Snapshot checked 2026-12-02. Historical coverage starts 2024-01-01.
+ * Historical coverage starts 2024-01-01. Each record carries the date its own source was checked.
  */
 import barangaysJson from '../../data/barangays.json'
 import contactsJson from '../../data/contacts.json'
 import officialsJson from '../../data/officials.json'
 
-export const SNAPSHOT_CHECKED_ON = '2026-12-02'
+/** When the municipal website (officials, contacts, ordinances and news) was last compared with this data. */
+export const MUNICIPAL_CHECKED_ON = '2026-12-22'
 
 export type Barangay = {
   name: string; psgc: string; urban_rural: 'Urban' | 'Rural' | string; population: number
   census_year: number; source_url: string; checked_on: string
+  /** From the municipal website, which spells and orders the names itself. */
+  captain_as_listed?: string; captain_source_url?: string; captain_checked_on?: string
 }
 export type Contact = {
   office: string; phones: string[]; email?: string; address?: string; hours?: string; social_url?: string
@@ -28,8 +31,11 @@ export const officials = officialsJson as Official[]
 /* ---------- Contacts ---------- */
 
 /** The general municipal line (has address, hours, email and the official Facebook page). */
-export const townHall = contacts.find((c) => c.kind !== 'hotline') ?? contacts[0]
+export const townHall = contacts.find((c) => !c.kind) ?? contacts[0]
 export const hotlines = contacts.filter((c) => c.kind === 'hotline')
+/** Offices that publish their own numbers. */
+export const offices = contacts.filter((c) => c.kind === 'office')
+export const treasurer = offices.find((c) => /Treasurer/.test(c.office))
 
 /* ---------- Barangays ---------- */
 

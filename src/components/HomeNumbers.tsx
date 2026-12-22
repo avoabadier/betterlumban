@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { reducedMotion } from '../lib/motion'
 import { barangays, censusYear, ruralCount, totalPopulation, urbanCount } from '../lib/data'
 
 const COUNT_MS = 1400
@@ -15,6 +16,7 @@ export default function HomeNumbers() {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
+    if (reducedMotion()) { setShown(true); setProgress(1); return }
     let raf = 0
     let running = false
     const io = new IntersectionObserver(([en]) => {
@@ -61,7 +63,7 @@ export default function HomeNumbers() {
 </div>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: "12px 56px" }}>
 {bars.map((b, i) => (
-<a key={b.name} href="/government#barangays" aria-label={`View barangay ${b.name}`} style={{ display: "grid", gridTemplateColumns: "170px minmax(0, 1fr) 52px", gap: "14px", alignItems: "center", fontSize: "14px", color: "#0F1B2D", textDecoration: "none" }}>
+<a key={b.name} href="/government#barangays" style={{ display: "grid", gridTemplateColumns: "170px minmax(0, 1fr) 52px", gap: "14px", alignItems: "center", fontSize: "14px", color: "#0F1B2D", textDecoration: "none" }}>
 <span style={{ fontWeight: "600", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.name}</span>
 <span style={{ height: "6px", borderRadius: "3px", background: "#EEF4FD", overflow: "hidden" }}><span className="bar" style={{ display: "block", height: "6px", borderRadius: "3px", background: "#0B4FB3", transform: `translateX(${b.share * barAt(i) - 100}%)` }}></span></span>
 <span style={{ textAlign: "right", color: "#4A5A70", fontVariantNumeric: "tabular-nums" }}>{Math.round(b.population * barAt(i)).toLocaleString('en-US')}</span>

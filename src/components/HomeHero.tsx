@@ -40,7 +40,7 @@ export default function HomeHero({ popular, hotlines, checkedOn, onSearch }: Pro
           <div aria-hidden="true" className="hero-water"></div>
         </div>
         <div className="hero-lower">
-          <p className="hero-mission">Town services, offices and public records, made clear. Written by volunteers, always pointing back to official sources.</p>
+          <p className="hero-mission">Town services, offices and public records, made clear, always with a link to the official source.</p>
           <div className="hero-find">
             <form role="search" onSubmit={onSearch} className="hero-search">
               <label htmlFor="homeSearch" className="sr-only">Search services</label>
@@ -52,14 +52,14 @@ export default function HomeHero({ popular, hotlines, checkedOn, onSearch }: Pro
               {popular.map((p) => <a key={p.href} href={p.href}>{p.label}</a>)}
             </div>
           </div>
-          <p className="hero-credit">Lake Caliraya. Photo: Judgefloro, CC0, via Wikimedia Commons</p>
+          <p className="hero-credit">Lake Caliraya. <a href="/site-info#photos">Photo: Judgefloro, CC0</a>, via Wikimedia Commons, tinted</p>
         </div>
       </section>
       <section id="emergency" aria-label="Emergency hotlines" className="hero-hotlines">
         <div>
           <p><strong>Emergency hotlines</strong><span>Checked {checkedOn}</span></p>
           {hotlines.flatMap((h) => h.phones.map((p) => (
-            <a key={h.name + p.number} href={p.tel} aria-label={`Call ${h.name} at ${p.number}`}>
+            <a key={h.name + p.number} href={p.tel}>
               <span>{h.name}</span><b>{p.number}</b>
             </a>
           )))}

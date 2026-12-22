@@ -50,6 +50,7 @@ export default function Shell() {
         if (!el) return
         e.preventDefault()
         scrollToElement(el)
+        if (el.tabIndex === -1) el.focus({ preventScroll: true }) // "Skip to content"
         history.replaceState(history.state, '', href)
         return
       }
@@ -74,13 +75,11 @@ export default function Shell() {
 
   return (
 <div style={{ color: "#0F1B2D", width: "100%" }}>
-<div style={{ background: "#0A2A5E", color: "#DCE6F5", fontSize: "13px" }}>
+<a href="#main" className="skip-link">Skip to content</a>
+<div role="region" aria-label="Site notice" style={{ background: "#0A2A5E", color: "#DCE6F5", fontSize: "13px" }}>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "8px 24px", display: "flex", flexWrap: "wrap", gap: "8px 24px", alignItems: "center", justifyContent: "space-between" }}>
-<span>Volunteer-run community guide · Not an official website of the Municipality of Lumban</span>
-<div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-<a href="#" aria-current="true" style={{ color: "#FFFFFF", fontWeight: "700", textDecoration: "none" }}>English</a>
-<a href="#" title="Filipino translation coming soon" style={{ color: "#DCE6F5", textDecoration: "none" }}>Filipino</a>
-</div>
+<span>Independent community guide · Not a website of the Municipality of Lumban</span>
+<a href="/about" style={{ color: "#FFFFFF" }}>About this site</a>
 </div>
 </div>
 {/* The shadow covers the hairline gap that display scaling can leave above a stuck header. */}

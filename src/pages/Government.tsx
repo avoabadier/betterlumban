@@ -1,7 +1,7 @@
 import Layout from '../components/Layout'
 import { PersonName, Portrait } from '../components/Portrait'
 import SectionHead from '../components/SectionHead'
-import { barangays, censusYear, hotlines, officials, SNAPSHOT_CHECKED_ON, townHall, type Official } from '../lib/data'
+import { barangays, censusYear, hotlines, MUNICIPAL_CHECKED_ON, officials, offices, townHall, type Official } from '../lib/data'
 import { fmtDate, telHref } from '../lib/format'
 import { committees, isCouncilor, isElected, isExecutive } from '../lib/people'
 import { officialsCredit } from '../lib/photos'
@@ -17,7 +17,7 @@ const ROLE_LABELS: Record<string, string> = {
 const roleOf = (o: Official) => ROLE_LABELS[o.role] ?? o.role
 
 export default function Government() {
-  const checked = fmtDate(SNAPSHOT_CHECKED_ON)
+  const checked = fmtDate(MUNICIPAL_CHECKED_ON)
 
   return (
     <Layout pageBg="#FFFFFF">
@@ -94,7 +94,7 @@ export default function Government() {
               </dl>
             </div>
             <ul className="hotlines">
-              {hotlines.map((h) => (
+              {[...hotlines, ...offices].map((h) => (
                 <li key={h.office}>
                   <span className="hotline-name">{h.office}{h.note ? <small>{h.note}</small> : null}</span>
                   <span className="hotline-numbers">{h.phones.map((p) => <a key={p} href={telHref(p)} aria-label={`Call ${h.office} at ${p}`}>{p}</a>)}</span>
@@ -108,11 +108,11 @@ export default function Government() {
       <section id="barangays" aria-labelledby="barangaysTitle" className="sec">
         <div className="sec-inner">
           <SectionHead id="barangaysTitle" title="Sixteen barangays" href={barangays[0]?.source_url} link="PSA source">
-            Population from the {censusYear} census, with the PSA’s urban or rural class and PSGC code, checked {checked}.
+            Population from the {censusYear} census, with the PSA’s urban or rural class and PSGC code, checked {fmtDate(barangays[0]?.checked_on)}. Barangay captains as listed on the <a href={barangays[0]?.captain_source_url}>municipal website</a>, checked {fmtDate(barangays[0]?.captain_checked_on)}.
           </SectionHead>
           <ul className="brgy-grid grid-4 reveal" data-rv="b3">
             {barangays.map((b) => (
-              <li key={b.psgc}><strong>{b.name}</strong><strong className="brgy-pop">{b.population.toLocaleString('en-US')}</strong><span>{b.urban_rural} · PSGC {b.psgc}</span></li>
+              <li key={b.psgc}><strong>{b.name}</strong><strong className="brgy-pop">{b.population.toLocaleString('en-US')}</strong>{b.captain_as_listed ? <span className="brgy-captain">Captain {b.captain_as_listed}</span> : null}<span>{b.urban_rural} · PSGC {b.psgc}</span></li>
             ))}
           </ul>
         </div>

@@ -16,12 +16,12 @@ const HOTLINE_LABELS: Record<string, string> = {
   'Lumban Disaster Risk Reduction and Management Office': 'LDRRMO (disaster)',
   'Lumban Municipal Police Station': 'Police (MPS)',
   'Bureau of Fire Protection': 'Fire (BFP)',
-  'Lumban Rural Health Unit': 'Rural Health Unit',
+  'Lumban Super Health Center (Rural Health Unit)': 'Health center',
   'First Laguna Electric Cooperative (FLECO)': 'FLECO (power)',
 }
 
 const POPULAR: [string, number][] = [
-  ['Business permit', 31], ['Cedula', 11], ['Birth certificate copy', 25], ["Mayor's clearance", 86],
+  ['Permit renewal', 31], ['Cedula', 11], ['Birth certificate copy', 25], ["Mayor's clearance", 86],
 ]
 
 const popular = POPULAR.filter(([, id]) => serviceById(id)).map(([label, id]) => ({ label, href: `/services/${id}` }))

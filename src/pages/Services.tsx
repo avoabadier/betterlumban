@@ -1,26 +1,42 @@
 import { Fragment, useMemo, useState, type ChangeEvent } from 'react'
 import Fuse from 'fuse.js'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import { charter, charterPage, charterSections, charterServices, guideFor } from '../lib/charter'
-import { SNAPSHOT_CHECKED_ON } from '../lib/data'
 import { fmtDate, plural } from '../lib/format'
 
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+const haystack = new Map(charterServices.map((s) => [s, ' ' + norm([
+  s.title, guideFor(s.index_number)?.title ?? '', s.office ?? '', ...(s.search_words ?? []),
+].join(' '))]))
 const fuse = new Fuse(charterServices, {
-  keys: [{ name: 'title', weight: 3 }, { name: 'office', weight: 1 }],
-  threshold: 0.34, ignoreLocation: true,
+  keys: [{ name: 'title', weight: 3 }, { name: 'search_words', weight: 3 }, { name: 'office', weight: 1 }],
+  threshold: 0.25, ignoreLocation: true,
 })
+
+/** Services with a word starting with every word typed; fall back to fuzzy matching for typos. */
+function search(q: string): Set<number> {
+  const words = norm(q).split(' ').filter(Boolean)
+  const exact = charterServices.filter((s) => words.every((w) => haystack.get(s)!.includes(' ' + w)))
+  return new Set((exact.length ? exact : fuse.search(q).map((h) => h.item)).map((s) => s.index_number))
+}
 
 const officeOptions = [...new Set(charterServices.map((s) => s.office).filter(Boolean) as string[])].sort()
 
+/** Every visit starts fresh, also when a link leads from this page to this page with another search. */
 export default function Services() {
   const [params] = useSearchParams()
-  const [q, setQ] = useState(() => params.get('q') ?? '')
+  const { key } = useLocation()
+  return <Directory key={key} linked={params.get('q') ?? ''} />
+}
+
+function Directory({ linked }: { linked: string }) {
+  const [q, setQ] = useState(linked)
   const [office, setOffice] = useState('')
 
   const v = useMemo(() => {
     const term = q.trim().slice(0, 100)
-    const hits = term ? new Set(fuse.search(term).map((r) => r.item.index_number)) : null
+    const hits = term ? search(term) : null
     let total = 0
     const sections = charterSections.map((g) => {
       const items = g.items
@@ -43,9 +59,9 @@ export default function Services() {
       empty: total === 0,
       resultText: plural(total, 'service'),
       sections,
-      sectionsNav: charterSections.map((g) => ({ id: g.id, num: g.num, name: g.name, count: g.items.length })),
-      charter: { title: charter.title, contact: charter.contact_as_listed, pdf: charter.document_url, indexUrl: charterServices[0].index_source_url },
-      checkedOn: fmtDate(SNAPSHOT_CHECKED_ON),
+      sectionsNav: sections.map((g) => ({ id: g.id, num: g.num, name: g.name, count: g.items.length })),
+      charter: { title: charter.title, contact: charter.contact_as_listed.replace('(049) 0916-', '0916-'), pdf: charter.document_url, indexUrl: charterServices[0].index_source_url },
+      checkedOn: fmtDate(charter.checked_on),
     }
   }, [q, office])
 
@@ -69,11 +85,11 @@ function Body({ v }: { v: any }) {
 <section style={{ position: "relative", overflow: "hidden", background: "#0B3F8F", color: "#FFFFFF" }}>
 <img src="/photos/burda.webp" alt="" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
 <div aria-hidden="true" style={{ position: "absolute", inset: "0", background: "linear-gradient(90deg, rgba(8,40,96,0.94) 0%, rgba(8,40,96,0.82) 45%, rgba(8,40,96,0.5) 100%)" }}></div>
-<span style={{ position: "absolute", right: "24px", bottom: "12px", fontSize: "11px", color: "rgba(255,255,255,0.8)" }}>Photo: Valenzuela400, CC BY-SA 4.0, via Wikimedia Commons</span>
+<a href="/site-info#photos" style={{ position: "absolute", zIndex: "1", right: "24px", bottom: "12px", fontSize: "11px", color: "#FFFFFF" }}>Photo: Valenzuela400, CC BY-SA 4.0, tinted</a>
 <div style={{ position: "relative", maxWidth: "1200px", margin: "0 auto", padding: "40px 24px 48px", display: "flex", flexDirection: "column", gap: "16px" }}>
 <nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ fontSize: "14px", color: "#DCE6F5" }}><a href="/" style={{ color: "#FFFFFF" }}>Home</a> <span aria-hidden="true">/</span>{" "}Services</nav>
 <h1 className="reveal" data-rv="h1" style={{ margin: "0", fontSize: "44px", fontWeight: "700", letterSpacing: "-0.02em" }}>Services</h1>
-<p className="reveal" data-rv="h2" style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#DCE6F5", maxWidth: "680px" }}>Every service in the Lumban Citizen's Charter, with the office in charge and the page to read. Fees, requirements and processing times are in the Charter itself.</p>
+<p className="reveal" data-rv="h2" style={{ margin: "0", fontSize: "18px", lineHeight: "1.55", color: "#DCE6F5", maxWidth: "680px" }}>Every service in the Lumban Citizen's Charter, with the office in charge and the page to read. Ten common ones have a step-by-step guide here. For the rest, the Charter lists the fees, requirements and processing times.</p>
 <div className="reveal" role="search" data-rv="h3" style={{ display: "flex", flexWrap: "wrap", gap: "8px", background: "#FFFFFF", padding: "8px", borderRadius: "14px", maxWidth: "780px" }}>
 <label htmlFor="servicesSearch" style={{ position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)" }}>Search services</label>
 <div style={{ flex: "999 1 280px", display: "flex", alignItems: "center", gap: "10px", padding: "0 12px", color: "#4A5A70" }}>
@@ -133,7 +149,7 @@ function Body({ v }: { v: any }) {
 </Fragment>))}
 </section>
 </Fragment>))}
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{"Titles, offices, sections and pages as listed in the Charter's service index. BetterLumban last checked the source on "}{v.checkedOn}{". "}<a href={v.charter.indexUrl}>View source</a></p>
+<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{"Titles, offices, sections and pages as listed in the Charter's service index. BetterLumban last checked the source on "}{v.checkedOn}{". "}<a href={v.charter.indexUrl} style={{ textDecoration: "underline" }}>View source</a></p>
 </div>
 </div>
 
