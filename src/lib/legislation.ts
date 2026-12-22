@@ -1,9 +1,15 @@
-import plainTitles from '../../data/plain-titles.json'
-import { legislation, type Legislation } from './data'
-import { nameCase } from './format'
+import legislationJson from '../../data/legislation.json' with { type: 'json' }
+import plainTitles from '../../data/plain-titles.json' with { type: 'json' }
+import { nameCase } from './format.ts'
+
+export type Legislation = {
+  municipal_record_id: number; type: string; number: string; title: string; approved_on: string | null
+  authors: string[]; coauthors: string[]; tags_as_listed: string; document_url: string | null
+  request_copy_url: string | null; source_url: string; checked_on: string
+}
 
 /** Newest first by approval date, then by record id. */
-export const records = [...legislation].sort((a, b) =>
+export const records = [...(legislationJson as Legislation[])].sort((a, b) =>
   (b.approved_on ?? '').localeCompare(a.approved_on ?? '') || b.municipal_record_id - a.municipal_record_id)
 
 export const recordById = (id: number) => records.find((r) => r.municipal_record_id === id)
@@ -52,8 +58,12 @@ function tidyTitle(title: string): string {
 }
 
 /** The short title a volunteer wrote (data/plain-titles.json), or the official one in sentence case. */
-const titles = new Map(records.map((r) => [r, plain.get(r.municipal_record_id) ?? tidyTitle(r.title)]))
-export const titleOf = (r: Legislation) => titles.get(r)!
+export function titleOf(r: Legislation): string {
+  let title = titles.get(r)
+  if (title === undefined) titles.set(r, title = plain.get(r.municipal_record_id) ?? tidyTitle(r.title))
+  return title
+}
+const titles = new Map<Legislation, string>()
 
 /* ---------- Topics ---------- */
 

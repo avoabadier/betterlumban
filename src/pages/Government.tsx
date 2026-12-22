@@ -3,7 +3,6 @@ import { PersonName, Portrait } from '../components/Portrait'
 import SectionHead from '../components/SectionHead'
 import { barangays, censusYear, hotlines, officials, SNAPSHOT_CHECKED_ON, townHall, type Official } from '../lib/data'
 import { fmtDate, telHref } from '../lib/format'
-import { useReveal } from '../lib/motion'
 import { committees, isCouncilor, isElected, isExecutive } from '../lib/people'
 import { officialsCredit } from '../lib/photos'
 
@@ -18,15 +17,13 @@ const ROLE_LABELS: Record<string, string> = {
 const roleOf = (o: Official) => ROLE_LABELS[o.role] ?? o.role
 
 export default function Government() {
-  const rv = useReveal()
-  const reveal = (key: string) => ({ 'data-rv': key, style: { opacity: rv[key].o, transform: `translateY(${rv[key].y}px)` } })
   const checked = fmtDate(SNAPSHOT_CHECKED_ON)
 
   return (
     <Layout pageBg="#FFFFFF">
       <section id="officials" aria-label="Mayor and vice mayor" className="gov-hero">
         <div className="sec-inner">
-          <div className="gov-intro reveal" {...reveal('h0')}>
+          <div className="gov-intro reveal" data-rv="h0">
             <nav aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> Government</nav>
             <h1>Your local government</h1>
             <p>The people elected to lead Lumban for <span className="nowrap">2025–2028</span>, the committees they sit on, and how to reach their offices.</p>
@@ -36,10 +33,10 @@ export default function Government() {
               <a href="#barangays">Barangays</a>
             </div>
           </div>
-          <div className="gov-lead reveal" {...reveal('h1')}>
+          <div className="gov-lead reveal" data-rv="h1">
             {executive.map((o) => (
               <article className="person" key={o.name}>
-                <Portrait official={o} eager />
+                <Portrait official={o} sizes="(max-width: 900px) 50vw, 380px" eager />
                 <div className="person-text"><span className="person-role">{o.role}</span><PersonName official={o} as="h2" /></div>
               </article>
             ))}
@@ -52,7 +49,7 @@ export default function Government() {
           <SectionHead id="councilTitle" title="Sangguniang Bayan" href={council[0]?.source_url ?? 'https://www.lumbanlaguna.com/legislative'} link="Official roster">
             Lumban’s municipal councilors and the committees listed for each.
           </SectionHead>
-          <div className="council grid-4 reveal" {...reveal('b0')}>
+          <div className="council grid-4 reveal" data-rv="b0">
             {council.map((o) => (
               <article className="person" key={o.name}>
                 <Portrait official={o} />
@@ -61,10 +58,10 @@ export default function Government() {
               </article>
             ))}
           </div>
-          <div className="council-others reveal" {...reveal('b1')}>
+          <div className="council-others reveal" data-rv="b1">
             {others.map((o) => (
               <article key={o.name}>
-                <Portrait official={o} />
+                <Portrait official={o} sizes="132px" />
                 <div className="person-text">
                   <span className="person-role">{roleOf(o)}</span>
                   <PersonName official={o} />
@@ -85,7 +82,7 @@ export default function Government() {
           <SectionHead id="contactsTitle" title="Offices and hotlines" href={townHall.source_url} link="Contact source">
             Tap a number to call. Only details the municipal website lists are shown, checked {checked}.
           </SectionHead>
-          <div className="contact-split reveal" {...reveal('b2')}>
+          <div className="contact-split reveal" data-rv="b2">
             <div className="hall">
               <h3>{townHall.office}</h3>
               <dl>
@@ -113,7 +110,7 @@ export default function Government() {
           <SectionHead id="barangaysTitle" title="Sixteen barangays" href={barangays[0]?.source_url} link="PSA source">
             Population from the {censusYear} census, with the PSA’s urban or rural class and PSGC code, checked {checked}.
           </SectionHead>
-          <ul className="brgy-grid grid-4 reveal" {...reveal('b3')}>
+          <ul className="brgy-grid grid-4 reveal" data-rv="b3">
             {barangays.map((b) => (
               <li key={b.psgc}><strong>{b.name}</strong><strong className="brgy-pop">{b.population.toLocaleString('en-US')}</strong><span>{b.urban_rural} · PSGC {b.psgc}</span></li>
             ))}

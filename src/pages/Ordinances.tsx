@@ -4,9 +4,9 @@ import { useSearchParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import PageHero from '../components/PageHero'
 import SearchField from '../components/SearchField'
-import { SNAPSHOT_CHECKED_ON, type Legislation } from '../lib/data'
+import { SNAPSHOT_CHECKED_ON } from '../lib/data'
 import { fmtDate, plural, yearOf } from '../lib/format'
-import { authorKey, authorName, kindOf, OTHER, recordById, records, shortNumber, titleOf, topicOf } from '../lib/legislation'
+import { authorKey, authorName, kindOf, OTHER, recordById, records, shortNumber, titleOf, topicOf, type Legislation } from '../lib/legislation'
 import { scrollToElement } from '../lib/motion'
 import { officialPhoto, officialsCredit } from '../lib/photos'
 
@@ -45,6 +45,7 @@ const fuse = new Fuse(records, { keys: ['number', 'title', { name: 'plain', getF
 
 /** Every word must appear in the record; fall back to fuzzy matching for typos. */
 function search(q: string): Legislation[] {
+  q = q.slice(0, 100)
   const words = norm(q).split(' ').filter(Boolean)
   if (!words.length) return records
   const exact = records.filter((r) => words.every((w) => haystack.get(r)!.includes(w)))
@@ -103,9 +104,8 @@ export default function Ordinances() {
     const t = setTimeout(() => {
       const row = document.getElementById(`record-${target}`)
       if (row) {
-        // Focus first: the smoother centres whatever gets focus, and the scroll below then has the last word.
         row.querySelector('button')?.focus({ preventScroll: true })
-        requestAnimationFrame(() => scrollToElement(row))
+        scrollToElement(row)
       }
       setTarget(null)
     }, 180)
@@ -203,7 +203,7 @@ function Record({ record: r, open, onToggle }: { record: Legislation; open: bool
                 const photo = officialPhoto(authorKey(p.name))
                 return (
                   <li key={p.name}>
-                    {photo ? <img src={photo.src} alt="" loading="lazy" /> : null}
+                    {photo ? <img src={photo.src.replace('.webp', '-480.webp')} alt="" loading="lazy" /> : null}
                     <span>{p.role}<strong>{authorName(p.name)}</strong></span>
                   </li>
                 )

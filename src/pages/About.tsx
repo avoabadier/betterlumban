@@ -1,6 +1,7 @@
 import Layout from '../components/Layout'
 import { Arrow } from '../components/SectionHead'
-import { barangays, censusYear, charter, SNAPSHOT_CHECKED_ON, townHall } from '../lib/data'
+import { charter } from '../lib/charter'
+import { barangays, censusYear, SNAPSHOT_CHECKED_ON, townHall } from '../lib/data'
 import { fmtDate } from '../lib/format'
 import { authorName, kindOf, recordById, records, shortNumber, titleOf } from '../lib/legislation'
 
@@ -53,7 +54,7 @@ export default function About() {
           <p>It follows the BetterLGU model from <a href="https://bettergov.ph">BetterGov.ph</a>.</p>
         </div>
         <figure>
-          <img src="/photos/embroidery-shop.jpg" alt="A stall of embroidered dresses, barongs and painted fans, with a woman writing at the counter" />
+          <img src="/photos/embroidery-shop.webp" alt="A stall of embroidered dresses, barongs and painted fans, with a woman writing at the counter" />
           <figcaption>Photo: Valenzuela400, CC BY-SA 4.0, via Wikimedia Commons</figcaption>
         </figure>
       </section>

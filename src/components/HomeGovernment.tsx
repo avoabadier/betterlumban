@@ -1,26 +1,21 @@
-import { officials, SNAPSHOT_CHECKED_ON, type Legislation } from '../lib/data'
+import { latest, total } from 'virtual:latest-records'
+import { officials, SNAPSHOT_CHECKED_ON } from '../lib/data'
 import { fmtDate } from '../lib/format'
-import { authorName, kindOf, records, shortNumber, titleOf } from '../lib/legislation'
-import type { Rv } from '../lib/motion'
 import { isExecutive } from '../lib/people'
 import { officialsCredit } from '../lib/photos'
 import { PersonName, Portrait } from './Portrait'
 import SectionHead, { Arrow } from './SectionHead'
 
-const latest = records.slice(0, 4)
-const authorsOf = (r: Legislation) => r.authors.map(authorName).join(', ')
-
-export default function HomeGovernment({ rv }: { rv: Rv }) {
-  const reveal = (key: string) => ({ 'data-rv': key, style: { opacity: rv[key].o, transform: `translateY(${rv[key].y}px)` } })
+export default function HomeGovernment() {
   return (
     <section aria-labelledby="govTitle" className="sec sec-mist">
       <div className="sec-inner">
-        <div className="reveal" {...reveal('govHead')}>
+        <div className="reveal" data-rv="govHead">
           <SectionHead id="govTitle" title="Your local government" href="/government" link="All officials and offices">
             Who leads Lumban, and what the Sangguniang Bayan passed most recently.
           </SectionHead>
         </div>
-        <div className="gov-split reveal" {...reveal('govBody')}>
+        <div className="gov-split reveal" data-rv="govBody">
           <div className="gov-pair">
             {officials.filter(isExecutive).map((o) => (
               <a className="story person" key={o.name} href="/government#officials">
@@ -30,13 +25,13 @@ export default function HomeGovernment({ rv }: { rv: Rv }) {
             ))}
           </div>
           <div className="ledger">
-            <div className="ledger-head"><h3>New from the Sangguniang Bayan</h3><a className="more-link row" href="/ordinances">Search all {records.length}<Arrow /></a></div>
+            <div className="ledger-head"><h3>New from the Sangguniang Bayan</h3><a className="more-link row" href="/ordinances">Search all {total}<Arrow /></a></div>
             {latest.map((o) => (
-              <a className="story ledger-row" key={o.municipal_record_id} href={`/ordinances?q=${encodeURIComponent(o.number)}`}>
-                <span className="ledger-no" aria-hidden="true">{shortNumber(o)}</span>
+              <a className="story ledger-row" key={o.id} href={`/ordinances?q=${encodeURIComponent(o.number)}`}>
+                <span className="ledger-no" aria-hidden="true">{o.shortNumber}</span>
                 <span className="story-text">
-                  <h4>{titleOf(o)}</h4>
-                  <span className="story-meta">{kindOf(o)} {shortNumber(o)}, {fmtDate(o.approved_on)} · {authorsOf(o)}</span>
+                  <h4>{o.title}</h4>
+                  <span className="story-meta">{o.kind} {o.shortNumber}, {fmtDate(o.approvedOn)} · {o.authors}</span>
                 </span>
               </a>
             ))}

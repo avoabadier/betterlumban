@@ -24,6 +24,11 @@ const byOfficial = new Map(photos.officials.map((p) => [p.name, p]))
 export const newsPhoto = (id: number): Photo | undefined => byPost.get(id)
 export const officialPhoto = (name: string): Photo | undefined => byOfficial.get(name)
 
+/** Every photo also has a 480px copy (name-480.webp), so small slots and phones download less. */
+const srcSet = (p: Photo, width: number) => `${p.src.replace('.webp', '-480.webp')} 480w, ${p.src} ${width}w`
+export const newsSrcSet = (p: Photo) => srcSet(p, 960)
+export const officialSrcSet = (p: Photo) => srcSet(p, 800)
+
 const listCredits = (items: Photo[]) => [...new Set(items.map((p) => p.credit.replace(/^Photo:\s*/, '')))].join(', ')
 export const newsCredit = listCredits(photos.news)
 export const officialsCredit = listCredits(photos.officials)

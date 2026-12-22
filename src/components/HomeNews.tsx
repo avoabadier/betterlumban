@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { news, type NewsUpdate } from '../lib/data'
+import { news, type NewsUpdate } from '../lib/news'
 import { fmtDate } from '../lib/format'
-import type { Rv } from '../lib/motion'
-import { newsCredit, newsPhoto } from '../lib/photos'
+import { newsCredit, newsPhoto, newsSrcSet } from '../lib/photos'
 import SectionHead from './SectionHead'
 
 const SIDE = 3
@@ -13,10 +12,11 @@ const TODAY = new Date().toISOString().slice(0, 10)
 
 const titleOf = (n: NewsUpdate) => n.display_headline || n.headline
 
-function Photo({ post }: { post: NewsUpdate }) {
+/** `sizes` is the width the photo is shown at, so small slots download the small file. */
+function Photo({ post, sizes }: { post: NewsUpdate; sizes: string }) {
   const photo = newsPhoto(post.municipal_news_id)
   if (!photo) return null // A few posts have no working image at the source: show the text alone.
-  return <img className="story-photo" src={photo.src} alt="" loading="lazy" style={{ objectPosition: photo.position }} />
+  return <img className="story-photo" src={photo.src} srcSet={newsSrcSet(photo)} sizes={sizes} alt="" loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
 }
 
 function Meta({ post }: { post: NewsUpdate }) {
@@ -30,27 +30,26 @@ function Meta({ post }: { post: NewsUpdate }) {
   )
 }
 
-export default function HomeNews({ rv }: { rv: Rv }) {
+export default function HomeNews() {
   const [shown, setShown] = useState(GRID_FIRST)
   const lead = news[0]
   if (!lead) return null
   const side = news.slice(1, 1 + SIDE)
   const rest = news.slice(1 + SIDE)
   const left = rest.length - shown
-  const reveal = (key: string) => ({ 'data-rv': key, style: { opacity: rv[key].o, transform: `translateY(${rv[key].y}px)` } })
 
   return (
     <section id="news" aria-labelledby="newsTitle" className="sec">
       <div className="sec-inner">
-        <div className="reveal" {...reveal('newsHead')}>
+        <div className="reveal" data-rv="newsHead">
           <SectionHead id="newsTitle" title="News and updates" href="https://www.lumbanlaguna.com" link="Municipal website">
             Announcements from the Municipality of Lumban. Each one opens the official post.
           </SectionHead>
         </div>
 
-        <div className="news-top reveal" {...reveal('newsLead')}>
+        <div className="news-top reveal" data-rv="newsLead">
           <a className="story news-lead" href={lead.source_url}>
-            <Photo post={lead} />
+            <Photo post={lead} sizes="(max-width: 1040px) 100vw, 660px" />
             <span className="story-text">
               <Meta post={lead} />
               <h3>{titleOf(lead)}</h3>
@@ -60,7 +59,7 @@ export default function HomeNews({ rv }: { rv: Rv }) {
           <div className="news-side">
             {side.map((n) => (
               <a className="story" key={n.municipal_news_id} href={n.source_url}>
-                <Photo post={n} />
+                <Photo post={n} sizes="240px" />
                 <span className="story-text">
                   <Meta post={n} />
                   <h3>{titleOf(n)}</h3>
@@ -71,10 +70,10 @@ export default function HomeNews({ rv }: { rv: Rv }) {
           </div>
         </div>
 
-        <div className="news-grid grid-4 reveal" {...reveal('newsList')}>
+        <div className="news-grid grid-4 reveal" data-rv="newsList">
           {rest.slice(0, shown).map((n) => (
             <a className="story" key={n.municipal_news_id} href={n.source_url}>
-              <Photo post={n} />
+              <Photo post={n} sizes="(max-width: 900px) 50vw, 270px" />
               <span className="story-text"><Meta post={n} /><h3>{titleOf(n)}</h3></span>
             </a>
           ))}
