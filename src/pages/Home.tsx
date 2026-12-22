@@ -1,15 +1,15 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type maplibregl from 'maplibre-gl'
+import HomeGovernment from '../components/HomeGovernment'
 import HomeHero from '../components/HomeHero'
+import HomeNews from '../components/HomeNews'
 import Layout from '../components/Layout'
 import { reducedMotion, useReveal } from '../lib/motion'
 import {
-  barangays, censusYear, charter, charterSections, hotlines, legislation, news, officials, ruralCount,
-  serviceById, totalPopulation, urbanCount,
-  type NewsUpdate,
+  barangays, censusYear, charter, charterSections, hotlines, ruralCount, serviceById, totalPopulation, urbanCount,
 } from '../lib/data'
-import { fmtDate, nameCase, typeLabel } from '../lib/format'
+import { fmtDate } from '../lib/format'
 
 /**
  * Starting view, as Avo framed it: town proper in the middle, Laguna de Bay upper left,
@@ -21,9 +21,6 @@ const START_VIEW: [[number, number], [number, number]] = [[121.3867, 14.2679], [
 const MAP_LIMIT: [[number, number], [number, number]] = [[121.36, 14.225], [121.672, 14.382]]
 const FIT = { padding: 0, duration: 0 }
 const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
-
-const NEWS_FIRST = 5
-const NEWS_STEP = 10
 
 /** Short labels for the hotline tiles; anything not listed shows its full name. */
 const HOTLINE_LABELS: Record<string, string> = {
@@ -39,25 +36,7 @@ const POPULAR: [string, number][] = [
   ['Business permit', 31], ['Cedula', 11], ['Birth certificate copy', 25], ["Mayor's clearance", 86],
 ]
 
-const TODAY = new Date().toISOString().slice(0, 10)
-
-/** A news post as a card: display_headline when present, otherwise the headline (brief). */
-function newsCard(n: NewsUpdate | undefined) {
-  if (!n) return { cat: '', hasCat: false, date: '', title: '', summary: '', hasSummary: false, source: '', link: '', deadline: '', hasDeadline: false, archived: false }
-  const closed = !!n.registration_deadline && n.registration_deadline < TODAY
-  return {
-    cat: n.category ?? '', hasCat: !!n.category, date: fmtDate(n.published_on),
-    title: n.display_headline || n.headline, summary: n.summary ?? '', hasSummary: !!n.summary,
-    source: n.source_publisher, link: n.source_url,
-    deadline: n.registration_deadline
-      ? (closed ? 'Archived · registration closed ' : 'Register by ') + fmtDate(n.registration_deadline)
-      : '',
-    hasDeadline: !!n.registration_deadline, archived: closed,
-  }
-}
-
 const ez = (x: number) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3) }
-const initials = (n: string) => { const p = nameCase(n).split(/\s+/); return (p[0][0] + p[p.length - 1][0]).toUpperCase() }
 
 /** Outline Lumban and its 16 barangays, and dim everything outside the municipality. */
 function addLumbanOutline(map: maplibregl.Map, fc: GeoJSON.FeatureCollection) {
@@ -136,7 +115,6 @@ export default function Home() {
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [mapReady, setMapReady] = useState(false)
   const [mapFailed, setMapFailed] = useState(false)
-  const [newsShown, setNewsShown] = useState(NEWS_FIRST)
 
   useEffect(() => {
     const glance = document.getElementById('glance')
@@ -209,10 +187,6 @@ export default function Home() {
   const byPop = [...barangays].sort((a, b) => b.population - a.population)
   const shown = numbersIn || reducedMotion()
 
-  const exec = officials.filter((o) => /^Municipal (Vice )?Mayor$/.test(o.role))
-  const latest = [...legislation].sort((a, b) =>
-    (b.approved_on ?? '').localeCompare(a.approved_on ?? '') || b.municipal_record_id - a.municipal_record_id).slice(0, 4)
-
   const v = {
     rv,
     onSearch: (e: FormEvent<HTMLFormElement>) => {
@@ -252,31 +226,10 @@ export default function Home() {
     mapZoomIn: () => mapRef.current?.zoomIn(),
     mapZoomOut: () => mapRef.current?.zoomOut(),
     mapReset: () => mapRef.current?.fitBounds(START_VIEW, { padding: FIT.padding, bearing: 0, duration: 900 }),
-    showNews: news.length > 0, noNews: news.length === 0,
-    // The digest sign-up has no backend yet, so it stays hidden (brief: hide unsupported actions).
-    showDigest: false,
-    newsSourceUrl: 'https://www.lumbanlaguna.com',
-    newsCoverage: `${news.length} posts from ${fmtDate(news[news.length - 1]?.published_on)} to ${fmtDate(news[0]?.published_on)}. Checked ${fmtDate(news[0]?.checked_on)}.`,
-    lead: newsCard(news[0]),
-    news: news.slice(1, 1 + newsShown).map(newsCard),
-    newsMore: Math.min(NEWS_STEP, Math.max(0, news.length - 1 - newsShown)),
-    hasNewsMore: news.length - 1 > newsShown,
-    showMoreNews: () => setNewsShown((n) => n + NEWS_STEP),
-    officials: exec.map((o) => ({ name: 'Hon. ' + nameCase(o.name), role: o.role, initials: initials(o.name) })),
-    ordinances: latest.map((o) => {
-      const authors = o.authors.map(nameCase).join(', '), co = o.coauthors.map(nameCase).join(', ')
-      return {
-        type: typeLabel(o.type, o.number), no: o.number, date: fmtDate(o.approved_on), title: o.title,
-        tags: o.tags_as_listed ? [o.tags_as_listed] : [],
-        people: authors ? 'Author: ' + authors + (co ? ' · Co-authors: ' + co : '') : '',
-        detailsUrl: `/ordinances?q=${encodeURIComponent(o.number)}`,
-        canRequest: !!o.request_copy_url, requestUrl: o.request_copy_url,
-      }
-    }),
   }
 
   return (
-    <Layout pageBg="#FFFFFF">
+    <Layout pageBg="#FFFFFF" footerTop="#EEF4FD">
       <Body v={v} />
     </Layout>
   )
@@ -360,95 +313,8 @@ function Body({ v }: { v: any }) {
 </div>
 </section>
 
-<section id="news" aria-labelledby="newsTitle">
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "88px 24px 80px", display: "flex", flexDirection: "column", gap: "32px" }}>
-<div className="reveal" data-rv="newsHead" style={{ opacity: v.rv.newsHead.o, transform: `translateY(${v.rv.newsHead.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "660px" }}>
-<h2 id="newsTitle" style={{ margin: "0", fontSize: "38px", fontWeight: "700", letterSpacing: "-0.025em" }}>News and updates</h2>
-<p style={{ margin: "0", fontSize: "16px", lineHeight: "1.6", color: "#4A5A70" }}>Announcements from the Municipality of Lumban, each one linked to the official post. Read the original for the full article.</p>
-</div>
-<a href={v.newsSourceUrl} style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>Municipal website{" "}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-</div>
-{v.noNews ? (<><div className="reveal" data-rv="newsLead" style={{ opacity: v.rv.newsLead.o, transform: `translateY(${v.rv.newsLead.y}px)`, background: "#FFFFFF", border: "2px dashed #C9D6EA", borderRadius: "16px", padding: "40px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", textAlign: "center" }}><span style={{ fontSize: "20px", fontWeight: "700" }}>News is not collected yet</span><span style={{ fontSize: "15px", color: "#4A5A70", maxWidth: "520px" }}>Until it is, read announcements and advisories where the municipality posts them.</span><div style={{ display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "center" }}><a href={v.newsSourceUrl} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "44px", padding: "0 18px", borderRadius: "10px", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px", fontWeight: "700", textDecoration: "none" }}>LGU Lumban on Facebook</a><a href="https://www.lumbanlaguna.com" style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 18px", borderRadius: "10px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", fontSize: "15px", fontWeight: "700", textDecoration: "none" }}>lumbanlaguna.com</a></div></div></>) : null}
-{v.showNews ? (<>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "24px 40px", alignItems: "flex-start" }}>
-<a className="card reveal" href={v.lead.link} data-rv="newsLead" style={{ opacity: v.rv.newsLead.o, transform: `translateY(${v.rv.newsLead.y}px)`, transitionDelay: "0ms", flex: "3 1 520px", display: "flex", flexDirection: "column", border: "1px solid #E3E9F2", borderRadius: "12px", overflow: "hidden", textDecoration: "none", color: "#0F1B2D" }}>
-<div aria-hidden="true" style={{ position: "relative", height: "150px", background: "linear-gradient(120deg, #0B3F8F 0%, #0B4FB3 100%)", display: "flex", alignItems: "flex-end", padding: "20px 24px", color: "#FFFFFF" }}>
-<span style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#B9CCEA" }}>Latest update</span><span style={{ fontSize: "20px", fontWeight: "700" }}>{v.lead.source}</span></span>
-</div>
-<div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "24px" }}>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", alignItems: "center" }}>{v.lead.hasCat ? (<span style={{ fontSize: "12px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px" }}>{v.lead.cat}</span>) : null}<span style={{ fontSize: "13px", color: "#4A5A70" }}>{v.lead.date}</span>{v.lead.hasDeadline ? (<span style={{ fontSize: "12px", fontWeight: "700", color: v.lead.archived ? "#4A5A70" : "#8A4B00", background: v.lead.archived ? "#EEF2F7" : "#FFF3E0", borderRadius: "6px", padding: "3px 8px" }}>{v.lead.deadline}</span>) : null}</span>
-<span style={{ fontSize: "24px", fontWeight: "700", lineHeight: "1.3", letterSpacing: "-0.015em" }}>{v.lead.title}</span>
-{v.lead.hasSummary ? (<span style={{ fontSize: "15px", lineHeight: "1.6", color: "#4A5A70" }}>{v.lead.summary}</span>) : null}
-<span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", marginTop: "4px" }}>Read original{" "}<svg className="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-</div>
-</a>
-<div className="reveal" data-rv="newsList" style={{ opacity: v.rv.newsList.o, transform: `translateY(${v.rv.newsList.y}px)`, transitionDelay: "160ms", flex: "2 1 360px", display: "flex", flexDirection: "column" }}>
-{(v.news || []).map((n: any, i_n: number) => (<Fragment key={i_n}>
-<a className="row" href={n.link} style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "18px 0", borderBottom: "1px dashed #C9D6EA", textDecoration: "none", color: "#0F1B2D" }}>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "6px 12px", alignItems: "center", fontSize: "12px" }}>{n.hasCat ? (<span style={{ fontWeight: "700", letterSpacing: "0.08em", textTransform: "uppercase", color: "#0B4FB3" }}>{n.cat}</span>) : null}<span style={{ color: "#4A5A70" }}>{n.date}</span>{n.hasDeadline ? (<span style={{ fontWeight: "700", color: n.archived ? "#4A5A70" : "#8A4B00", background: n.archived ? "#EEF2F7" : "#FFF3E0", borderRadius: "6px", padding: "2px 7px" }}>{n.deadline}</span>) : null}</span>
-<span style={{ fontSize: "17px", fontWeight: "700", lineHeight: "1.4" }}>{n.title}</span>
-{n.hasSummary ? (<span style={{ fontSize: "14px", lineHeight: "1.55", color: "#4A5A70" }}>{n.summary}</span>) : null}
-<span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#4A5A70" }}>{n.source}{" · Read original "}<svg className="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B4FB3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
-</a>
-</Fragment>))}
-{v.hasNewsMore ? (<><button type="button" onClick={v.showMoreNews} style={{ alignSelf: "flex-start", marginTop: "16px", minHeight: "44px", padding: "0 18px", borderRadius: "10px", border: "1px solid #C9D6EA", background: "#FFFFFF", color: "#0B4FB3", font: "inherit", fontSize: "15px", fontWeight: "700", cursor: "pointer" }}>{"Show "}{v.newsMore}{" more"}</button></>) : null}
-</div>
-</div>
-<p style={{ margin: "0", fontSize: "13px", color: "#4A5A70" }}>{v.newsCoverage}{" Headlines are shown as posted, with a plain-language headline where one was written."}</p>
-{v.showDigest ? (<>
-<div className="reveal" data-rv="newsDigest" style={{ opacity: v.rv.newsDigest.o, transform: `translateY(${v.rv.newsDigest.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", gap: "20px 40px", alignItems: "center", justifyContent: "space-between", padding: "28px", borderRadius: "12px", background: "#EEF4FD" }}>
-<div style={{ flex: "1 1 380px", display: "flex", flexDirection: "column", gap: "6px" }}>
-<h3 style={{ margin: "0", fontSize: "22px", fontWeight: "700", color: "#0A2A5E" }}>Get the Lumban digest</h3>
-<p style={{ margin: "0", fontSize: "15px", lineHeight: "1.6", color: "#4A5A70" }}>New ordinances, advisories and town news in one email every Friday. [CONFIRM SCHEDULE]</p>
-</div>
-<form style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "8px" }}>
-<label htmlFor="digestEmail" style={{ fontSize: "13px", fontWeight: "700", color: "#0A2A5E" }}>Email address</label>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-<input id="digestEmail" type="email" autoComplete="email" placeholder="you@example.com" style={{ flex: "1 1 220px", minWidth: "0", minHeight: "48px", padding: "0 14px", border: "1px solid #C9D6EA", borderRadius: "8px", background: "#FFFFFF", font: "inherit", fontSize: "16px", color: "#0F1B2D" }} />
-<button type="submit" style={{ minHeight: "48px", padding: "0 22px", border: "0", borderRadius: "8px", background: "#0B4FB3", color: "#FFFFFF", font: "inherit", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}>Subscribe</button>
-</div>
-<span style={{ fontSize: "12px", color: "#4A5A70" }}>Used only for the digest. Unsubscribe anytime.</span>
-</form>
-</div>
-</>) : null}
-</>) : null}
-</div>
-</section>
-
-<section style={{ background: "#F6F8FB" }}>
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "80px 24px", display: "flex", flexWrap: "wrap", gap: "48px" }}>
-<div className="reveal" data-rv="govL" style={{ opacity: v.rv.govL.o, transform: `translateY(${v.rv.govL.y}px)`, transitionDelay: "0ms", flex: "1 1 320px", display: "flex", flexDirection: "column", gap: "14px" }}>
-<span style={{ alignSelf: "flex-start", fontSize: "12px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#0B4FB3" }}>Local government</span>
-{(v.officials || []).map((o: any, i_o: number) => (<Fragment key={i_o}><a className="card" href="/government#officials" style={{ display: "flex", alignItems: "center", gap: "16px", padding: "18px", background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "12px", textDecoration: "none", color: "#0F1B2D" }}><span style={{ width: "52px", height: "52px", borderRadius: "50%", background: "#EEF4FD", color: "#0B3F8F", fontWeight: "700", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{o.initials}</span><span style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>{o.role}</span><span style={{ fontSize: "18px", fontWeight: "700" }}>{o.name}</span></span><span style={{ marginLeft: "auto", fontSize: "14px", fontWeight: "700", color: "#0B4FB3", whiteSpace: "nowrap" }}>View all officials</span></a></Fragment>))}
-<a href="/government" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "8px 0" }}>All officials, offices and barangays{" "}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-</div>
-<div className="reveal" data-rv="govR" style={{ opacity: v.rv.govR.o, transform: `translateY(${v.rv.govR.y}px)`, transitionDelay: "160ms", flex: "2 1 560px", display: "flex", flexDirection: "column", gap: "14px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "8px" }}>
-<span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.14em", textTransform: "uppercase", color: "#0B4FB3" }}>New from the Sangguniang Bayan</span>
-<a href="/ordinances" style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>Search ordinances and resolutions</a>
-</div>
-<div style={{ background: "#FFFFFF", border: "1px solid #E3E9F2", borderRadius: "12px", padding: "0 20px" }}>
-{(v.ordinances || []).map((o: any, i_o: number) => (<Fragment key={i_o}>
-<div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "18px 0", borderBottom: "1px solid #EEF2F7" }}>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "6px 10px", alignItems: "center" }}>
-<span style={{ fontSize: "13px", fontWeight: "700", color: "#0B4FB3", background: "#EEF4FD", borderRadius: "6px", padding: "3px 8px" }}>{o.type}{" "}{o.no}</span>
-<span style={{ fontSize: "12px", color: "#4A5A70" }}>{"Approved "}{o.date}</span>
-{(o.tags || []).map((t: any, i_t: number) => (<Fragment key={i_t}><span style={{ fontSize: "11px", fontWeight: "700", letterSpacing: "0.06em", textTransform: "uppercase", color: "#4A5A70", border: "1px solid #DCE4EF", borderRadius: "999px", padding: "2px 8px" }}>{t}</span></Fragment>))}
-</div>
-<span style={{ fontSize: "16px", fontWeight: "600", lineHeight: "1.45" }}>{o.title}</span>
-<span style={{ fontSize: "13px", color: "#4A5A70" }}>{o.people}</span>
-<div style={{ display: "flex", flexWrap: "wrap", gap: "4px 20px" }}>
-<a href={o.detailsUrl} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none", padding: "4px 0" }}>View details</a>
-{o.canRequest ? (<><a href={o.requestUrl} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none", padding: "4px 0" }}>Request a copy</a></>) : null}
-</div>
-</div>
-</Fragment>))}
-</div>
-<span style={{ fontSize: "12px", color: "#4A5A70" }}>Source: lumbanlaguna.com. Copies are by request to the municipality; no document files are posted yet.</span>
-</div>
-</div>
-</section>
+<HomeNews rv={v.rv} />
+<HomeGovernment rv={v.rv} />
 
   </>)
 }

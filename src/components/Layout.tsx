@@ -18,7 +18,7 @@ const NAV_OFF = { padding: "10px 14px", borderRadius: "8px", fontWeight: "600", 
 const NAV_ON = { padding: "10px 14px", borderRadius: "8px", fontWeight: "700", fontSize: "15px", color: "#0B4FB3", background: "#EEF4FD", textDecoration: "none" } as const
 
 /** Utility bar, sticky header and footer shared by every page (design/pages/*.dc.html). */
-export default function Layout({ pageBg = '#F6F8FB', children }: { pageBg?: string; children: ReactNode }) {
+export default function Layout({ pageBg = '#F6F8FB', footerTop = pageBg, children }: { pageBg?: string; footerTop?: string; children: ReactNode }) {
   const { pathname, hash } = useLocation()
   const navigate = useNavigate()
   const smoother = useSmoothScroll(pathname)
@@ -99,7 +99,7 @@ export default function Layout({ pageBg = '#F6F8FB', children }: { pageBg?: stri
 
 <main>{children}</main>
 <footer style={{ background: "#0A2A5E", color: "#DCE6F5" }}>
-<svg aria-hidden="true" viewBox="0 0 1200 24" preserveAspectRatio="none" width="100%" height="24" style={{ display: "block", background: pageBg }}><path d="M0 24 V12 C 100 0 200 0 300 12 S 500 24 600 12 S 800 0 900 12 S 1100 24 1200 12 V24 Z" fill="#0A2A5E"></path></svg>
+<svg aria-hidden="true" viewBox="0 0 1200 24" preserveAspectRatio="none" width="100%" height="24" style={{ display: "block", background: footerTop }}><path d="M0 24 V12 C 100 0 200 0 300 12 S 500 24 600 12 S 800 0 900 12 S 1100 24 1200 12 V24 Z" fill="#0A2A5E"></path></svg>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 24px 28px", display: "flex", flexDirection: "column", gap: "36px" }}>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "32px" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -132,7 +132,7 @@ export default function Layout({ pageBg = '#F6F8FB', children }: { pageBg?: stri
 </div>
 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "12px 24px", paddingTop: "20px", borderTop: "1px dashed rgba(220,230,245,0.35)", fontSize: "12px" }}>
 <span style={{ fontWeight: "700", color: "#FFFFFF" }}>Cost to the people of Lumban: ₱0</span>
-<span>Open source · Content [LICENSE] · Photos via Wikimedia Commons · Accessibility · Privacy</span>
+<span>Open source · Content [LICENSE] · Photos via Wikimedia Commons and the Municipality of Lumban · Accessibility · Privacy</span>
 </div>
 </div>
 </footer>
