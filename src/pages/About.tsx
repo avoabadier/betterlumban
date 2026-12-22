@@ -27,7 +27,8 @@ const SOURCES = [
   { name: 'Citizen’s Charter 2026', gives: t('Services, requirements, fees and processing times'), from: t('Municipality of Lumban'), href: charter.document_url },
   { name: 'Philippine Statistics Authority', gives: t('Population and barangay classification'), from: t('{year} census and PSGC', { year: censusYear }), href: barangays[0]?.source_url },
   { name: 'DPWH', gives: t('Project status, contract amounts and progress'), from: t('Through Love the Philippines'), href: 'https://transparency.dpwh.gov.ph' },
-  { name: t('PhilGEPS and BLGF'), gives: t('Contract awards and reported finances'), from: t('Through Love the Philippines and TalaanPH'), href: LTP_URL },
+  { name: 'PhilGEPS', gives: t('Contract awards and bid notices'), from: t('Its open data files and Love the Philippines'), href: 'https://philgeps.gov.ph/CmsHomePages/open-data' },
+  { name: t('BLGF and Commission on Audit'), gives: t('Reported finances'), from: t('Through TalaanPH and BetterGov.ph'), href: 'https://audits.bettergov.ph/lgu/mun-lumban-laguna' },
 ]
 
 const PRINCIPLES = [

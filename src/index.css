@@ -340,6 +340,7 @@ a.solid-btn:hover { color: #FFFFFF; }
 .figures tbody th { font-size: 16px; font-weight: 600; color: #0F1B2D; }
 .figures th:last-child, .figures td:last-child { padding-right: 0; text-align: right; }
 .figures td:last-child { font-weight: 600; color: #0F1B2D; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.figures tbody th small { display: block; font-size: 14px; font-weight: 400; color: #4A5A70; }
 .figures tbody th a, .projects h3 a { color: #0F1B2D; text-decoration-color: #8FB0E6; text-underline-offset: 4px; }
 .figures tbody th a:hover, .projects h3 a:hover { color: #0B4FB3; }
 

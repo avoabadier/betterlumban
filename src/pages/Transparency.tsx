@@ -6,14 +6,15 @@ import Layout from '../components/Layout'
 import PageHero from '../components/PageHero'
 import SearchField from '../components/SearchField'
 import {
-  dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs,
-  type BudgetItem, type DpwhProject, type Program,
+  bidNotices, dpwhProjects, fiscalReports, municipalBudget, procurementAwards, procurementTotals, programs,
+  type BidNotice, type BudgetItem, type DpwhProject, type Program,
 } from '../lib/spending'
 import { fmtDate, fmtMonth, fmtPhp, fmtPhpShort, listingCase, NOT_LISTED, plural, yearOf } from '../lib/format'
 import { ENGLISH, t } from '../lib/i18n'
 import { rich } from '../lib/rich'
 
 const LTP_URL = 'https://lovethephilippines.com/data'
+const PHILGEPS_URL = 'https://philgeps.gov.ph/CmsHomePages/open-data'
 const CONTACT_URL = 'https://www.lumbanlaguna.com/contact'
 type Tab = 'budget' | 'projects' | 'awards'
 
@@ -55,6 +56,8 @@ const income = fiscal('Annual regular income')
 const allotment = fiscal('National Tax Allotment')
 const localRevenue = fiscal('Locally sourced revenue')
 const spending = fiscal('Total operating expenditure')
+const auditedRevenue = fiscal('Audited revenue')
+const auditedExpenses = fiscal('Audited expenses')
 const allotmentShare = percent(Number(allotment.amount_php), Number(income.amount_php))
 const otherIncome = String(Number(income.amount_php) - Number(allotment.amount_php))
 const millions = (s: string) => t('{amount} million', { amount: fmtPhpShort(s).replace(/M$/, '') })
@@ -103,6 +106,16 @@ function searchAwards(q: string): Award[] {
   return awards.filter((a) => close.has(a))
 }
 
+const lastAward = awards[0].awarded_on
+const totalFor = (year: number) => procurementTotals.find((t) => t.year === year)!
+const [total2025, total2026] = [totalFor(2025), totalFor(2026)]
+const unlisted2025 = {
+  count: total2025.award_notices - total2025.notices_with_details,
+  amount: ((Math.round(Number(total2025.contract_amount_php) * 100) - Math.round(Number(total2025.details_amount_php) * 100)) / 100).toFixed(2),
+}
+const RESULTS: Record<string, string> = { Awarded: t('Awarded'), Closed: t('Bidding closed'), Cancelled: t('Cancelled'), Failed: t('Bidding failed'), Active: t('Still open when listed') }
+const resultOf = (n: BidNotice) => (n.status_in_file ? RESULTS[n.status_in_file] ?? n.status_in_file : NOT_LISTED)
+
 export default function Transparency() {
   const [params, setParams] = useSearchParams()
   const TABS: { id: Tab; label: string; figure: string; note: string }[] = [
@@ -142,13 +155,14 @@ function Budget() {
             <h2 id="fundTitle">{t('The town’s General Fund grew {n}% from {first} to {last}', { n: growth, first: oldest.fiscal_year, last: newest.fiscal_year })}</h2>
             <p>{t('The General Fund pays for the everyday work of the municipal government. The council approved {amount} for {year}, up from {oldAmount} for {oldYear}.', { amount: pesos(newest.amount_php), year: newest.fiscal_year, oldAmount: pesos(oldest.amount_php), oldYear: oldest.fiscal_year })}</p>
             <p className="note">{rich('Taken from the titles of <a>the first</a> and <b>the second</b>. The full budget documents are not posted online.', { a: () => <ResolutionLink item={newest} long />, b: () => <ResolutionLink item={oldest} long /> })}</p>
+            <p className="note">{rich('The 2025 budget is not in the council’s <a>online list</a>, which skips Resolutions 135 to 143 of 2024. You can ask the town hall for it.', { a: (s) => <a href={newest.source_url}>{s}</a> })}</p>
           </div>
           <ul className="bars" aria-label={t('General Fund budget by year')}>
             {fundYears.map((year) => {
               const item = generalFund.find((b) => b.fiscal_year === year)
               return (
                 <li key={year}>
-                  <span className="bar-label"><strong>{year}</strong>{item ? <b>{pesos(item.amount_php)}</b> : <span>{t('We have not found this figure yet')}</span>}</span>
+                  <span className="bar-label"><strong>{year}</strong>{item ? <b>{pesos(item.amount_php)}</b> : <span>{t('Not in the council’s online list')}</span>}</span>
                   <span aria-hidden="true" className={item ? 'bar' : 'bar bar-empty'} style={item ? { width: `${(Number(item.amount_php) / fundPeak) * 100}%` } : undefined} />
                 </li>
               )
@@ -193,6 +207,11 @@ function Budget() {
             <p><strong>{millions(localRevenue.amount_php)}</strong>{t('Raised locally in {year}', { year: localRevenue.fiscal_year })}</p>
             <p><strong>{millions(spending.amount_php)}</strong>{t('Spent on operations in {year}', { year: spending.fiscal_year })}</p>
             <p className="note">{rich('These two come from a different statement than the bar above, so they will not match it exactly. These are BLGF reports as published by <a>TalaanPH</a>.', { a: (s) => <a href={income.source_url}>{s}</a> })}</p>
+          </div>
+          <div className="stats">
+            <p><strong>{millions(auditedRevenue.amount_php)}</strong>{t('Total revenue in {year}', { year: auditedRevenue.fiscal_year })}</p>
+            <p><strong>{millions(auditedExpenses.amount_php)}</strong>{t('Total expenses in {year}', { year: auditedExpenses.fiscal_year })}</p>
+            <p className="note">{rich('These are what the town actually earned and spent, not its approved budget. They are Commission on Audit figures as published by <a>BetterGov.ph</a>, and are counted differently from the 2024 figures above.', { a: (s) => <a href={auditedRevenue.source_url}>{s}</a> })}</p>
           </div>
         </div>
       </section>
@@ -305,7 +324,7 @@ function Contracts() {
             <SearchField id="awardSearch" label={t('Search contracts and suppliers')} value={q} onChange={setQ} placeholder={t('Try “medicines” or “canal”')} />
             <Chips label={t('Year awarded')} value={year} onPick={setYear} options={['', ...AWARD_YEARS].map((y) => ({ value: y, label: y || t('All years') }))} />
           </div>
-          <p aria-live="polite">{matches.length ? rich('<b>{contracts}</b> worth {amount}', {
+          <p aria-live="polite">{matches.length ? rich(matches.some((a) => a.award_amount_php) ? '<b>{contracts}</b> worth {amount}' : '<b>{contracts}</b>, with no amount listed', {
             contracts: category ? t('{contracts} for {category}', { contracts: plural(matches.length, 'contract'), category: t(category).toLowerCase() }) : plural(matches.length, 'contract'),
             amount: fmtPhp(sum(matches)), b: (s) => <strong>{s}</strong>,
           }) : t('No contracts match. Try a shorter word or another year.')}</p>
@@ -314,8 +333,8 @@ function Contracts() {
               <thead><tr><th scope="col" style={{ width: '40%' }}>{t('What was bought')}</th><th scope="col" style={{ width: '30%' }}>{t('Supplier')}</th><th scope="col" style={{ width: '14%' }}>{t('Awarded')}</th><th scope="col" style={{ width: '16%' }}>{t('Amount')}</th></tr></thead>
               <tbody>
                 {rows.map((a) => (
-                  <tr key={a.source_url}>
-                    <th scope="row"><a href={a.source_url} lang={ENGLISH}>{a.name}</a></th>
+                  <tr key={a.award_notice_no ?? a.source_url}>
+                    <th scope="row"><a href={a.source_url} lang={ENGLISH}>{a.name}</a>{a.award_notice_no ? <small>{t('Award notice {no}', { no: a.award_notice_no })}</small> : null}</th>
                     <td className="wide">{a.supplier}</td>
                     <td>{fmtDate(a.awarded_on)}</td>
                     <td>{fmtPhp(a.award_amount_php)}</td>
@@ -325,13 +344,47 @@ function Contracts() {
             </table>
           ) : null}
           {matches.length > rows.length ? <button type="button" className="line-btn" onClick={() => setAll(true)}>{t('Show all {n}', { n: matches.length })}</button> : null}
-          <p className="note">{rich('An award is the contract amount, not proof of payment. This list ends in {month} and some awards may be missing, so the totals are not everything the town has bought. Source: <a>PhilGEPS</a>, from the copy cleaned by <b>Love the Philippines</b> (CC BY 4.0), checked {date}.', {
-            month: fmtMonth(awards[0].awarded_on), date: fmtDate(awards[0].checked_on),
-            a: (s) => <a href="https://open.philgeps.gov.ph">{s}</a>, b: (s) => <a href={LTP_URL}>{s}</a>,
+          <p className="note">{rich('An award is the contract amount, not proof of payment. This list ends in {month}, so the totals are not everything the town has bought. Sources: <a>PhilGEPS</a> quarterly files, where you can look up each award notice number, and the copy cleaned by <b>Love the Philippines</b> (CC BY 4.0). That copy swaps the day and month on nine of these awards, so we use the PhilGEPS dates. Checked {date}.', {
+            month: fmtMonth(lastAward), date: fmtDate(awards[0].checked_on),
+            a: (s) => <a href={PHILGEPS_URL}>{s}</a>, b: (s) => <a href={LTP_URL}>{s}</a>,
           })}</p>
         </div>
       </section>
+      <NewerContracts />
     </>
+  )
+}
+
+function NewerContracts() {
+  const [all, setAll] = useState(false)
+  const rows = all ? bidNotices : bidNotices.slice(0, FIRST_AWARDS)
+  return (
+    <section aria-labelledby="newerTitle" className="sec">
+      <div className="sec-inner contract-list">
+        <div className="sec-title">
+          <h2 id="newerTitle">{t('Contracts since {month}', { month: fmtMonth(lastAward) })}</h2>
+          <p>{t('PhilGEPS counts {n} more award notices for 2025, worth {amount}, and {newer} for 2026 up to {date}, worth {newerAmount}. Its public files do not say who won them or for how much.', { n: unlisted2025.count, amount: fmtPhp(unlisted2025.amount), newer: total2026.award_notices, date: fmtDate(total2026.data_as_of), newerAmount: fmtPhp(total2026.contract_amount_php) })}</p>
+          <p>{t('These are the {n} bid notices the municipality posted from {first} to {last}. The amount is the most it planned to pay, not the contract price, and a cancelled job may appear again.', { n: bidNotices.length, first: fmtMonth(bidNotices[bidNotices.length - 1].posted_on), last: fmtMonth(bidNotices[0].posted_on) })}</p>
+        </div>
+        <table className="figures">
+          <thead><tr><th scope="col" style={{ width: '46%' }}>{t('What it planned to buy')}</th><th scope="col" style={{ width: '20%' }}>{t('Result')}</th><th scope="col" style={{ width: '14%' }}>{t('Posted')}</th><th scope="col" style={{ width: '20%' }}>{t('Approved budget')}</th></tr></thead>
+          <tbody>
+            {rows.map((n) => (
+              <tr key={n.posted_on + n.title}>
+                <th scope="row"><span lang={ENGLISH}>{n.title === n.title.toUpperCase() ? listingCase(n.title) : n.title}</span>{n.bid_notice_no ? <small>{t('Bid notice {no}', { no: n.bid_notice_no })}</small> : null}</th>
+                <td className="wide">{resultOf(n)}</td>
+                <td>{fmtDate(n.posted_on)}</td>
+                <td>{fmtPhp(n.approved_budget_php)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {bidNotices.length > rows.length ? <button type="button" className="line-btn" onClick={() => setAll(true)}>{t('Show all {n}', { n: bidNotices.length })}</button> : null}
+        <p className="note">{rich('Results are as listed in the PhilGEPS file for that quarter, and may have changed since. The file for October to December 2025 gives no results. Sources: <a>PhilGEPS quarterly files</a> and its <b>yearly totals by agency</b>, checked {date}.', {
+          date: fmtDate(total2026.checked_on), a: (s) => <a href={PHILGEPS_URL}>{s}</a>, b: (s) => <a href={total2026.source_url}>{s}</a>,
+        })}</p>
+      </div>
+    </section>
   )
 }
 
