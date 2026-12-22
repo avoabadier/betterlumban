@@ -35,16 +35,14 @@
 .card:hover { border-color: #8FB0E6 !important; box-shadow: 0 6px 20px rgba(11,63,143,0.08); }
 .arrow { transition: transform 200ms ease; }
 .card:hover .arrow, .row:hover .arrow { transform: translateX(4px); }
-.tile { transition: transform 200ms ease; }
-.tile:hover { transform: translateY(-3px); }
-.ease { transition: flex-grow 700ms cubic-bezier(.2,.7,.2,1), opacity 500ms ease; }
-.kb { transition: opacity 900ms ease, transform 7000ms ease-out; }
-.rise { transition: opacity 800ms ease, transform 1000ms cubic-bezier(.2,.7,.2,1); }
+/* Entrances. --delay staggers neighbours; it covers only the entrance, so hover stays instant. */
+.rise { opacity: 0; transform: translateY(16px); transition: opacity 800ms ease var(--delay, 0ms), transform 1000ms cubic-bezier(.2,.7,.2,1) var(--delay, 0ms); }
+.numbers-in .rise { opacity: 1; transform: none; }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 900ms cubic-bezier(.2,.7,.2,1) var(--delay, 0ms), transform 1100ms cubic-bezier(.2,.7,.2,1) var(--delay, 0ms); }
+.reveal[data-in] { opacity: 1; transform: none; }
 .mapbtn:hover { background: #EEF4FD !important; }
 .maplibregl-ctrl-attrib { font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 11px; }
-.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 1100ms cubic-bezier(.2,.7,.2,1); }
-.reveal-slow { transition: opacity 1600ms ease, transform 1900ms cubic-bezier(.16,.84,.24,1); }
-.card.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 1100ms cubic-bezier(.2,.7,.2,1), border-color 160ms ease, box-shadow 160ms ease; }
+.card.reveal { transition: opacity 900ms cubic-bezier(.2,.7,.2,1) var(--delay, 0ms), transform 1100ms cubic-bezier(.2,.7,.2,1) var(--delay, 0ms), border-color 160ms ease, box-shadow 160ms ease; }
 header nav a { transition: background-color 160ms ease, color 160ms ease; }
 header nav a:hover { background: #EEF4FD; color: #0B4FB3 !important; }
 
@@ -456,7 +454,8 @@ a.solid-btn:hover { color: #FFFFFF; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arrow, .card, .tile, .ease, .kb, .rise, .reveal, .reveal-slow, .card.reveal { transition: none !important; }
+  .arrow, .card, .rise, .reveal, .card.reveal { transition: none !important; }
+  .rise, .reveal { opacity: 1; transform: none; }
   .hero-scene.is-ready { transition: none; }
   .hero-scene.is-ready .hero-word { animation: none; }
 }

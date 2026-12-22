@@ -1,26 +1,14 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type maplibregl from 'maplibre-gl'
 import HomeGovernment from '../components/HomeGovernment'
 import HomeHero from '../components/HomeHero'
+import HomeMap from '../components/HomeMap'
 import HomeNews from '../components/HomeNews'
+import HomeNumbers from '../components/HomeNumbers'
 import Layout from '../components/Layout'
-import { reducedMotion, useReveal } from '../lib/motion'
-import {
-  barangays, censusYear, charter, charterSections, hotlines, ruralCount, serviceById, totalPopulation, urbanCount,
-} from '../lib/data'
-import { fmtDate } from '../lib/format'
-
-/**
- * Starting view, as Avo framed it: town proper in the middle, Laguna de Bay upper left,
- * Kalayaan upper right, Lake Caliraya on the right, Santa Cruz and Pagsanjan along the bottom.
- * Stored as an area rather than a zoom level so the same area shows at any map size.
- */
-const START_VIEW: [[number, number], [number, number]] = [[121.3867, 14.2679], [121.5466, 14.3424]]
-/** The box the map may not leave. */
-const MAP_LIMIT: [[number, number], [number, number]] = [[121.36, 14.225], [121.672, 14.382]]
-const FIT = { padding: 0, duration: 0 }
-const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron'
+import { charter, charterSections, serviceById } from '../lib/charter'
+import { hotlines } from '../lib/data'
+import { fmtDate, telHref } from '../lib/format'
 
 /** Short labels for the hotline tiles; anything not listed shows its full name. */
 const HOTLINE_LABELS: Record<string, string> = {
@@ -36,285 +24,58 @@ const POPULAR: [string, number][] = [
   ['Business permit', 31], ['Cedula', 11], ['Birth certificate copy', 25], ["Mayor's clearance", 86],
 ]
 
-const ez = (x: number) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3) }
+const popular = POPULAR.filter(([, id]) => serviceById(id)).map(([label, id]) => ({ label, href: `/services/${id}` }))
 
-/** Outline Lumban and its 16 barangays, and dim everything outside the municipality. */
-function addLumbanOutline(map: maplibregl.Map, fc: GeoJSON.FeatureCollection) {
-  const town = fc.features.find((f) => f.properties?.kind === 'municipality')
-  if (!town || map.getSource('lumban')) return
-  const g = town.geometry as GeoJSON.Polygon | GeoJSON.MultiPolygon
-  const outers = g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((poly) => poly[0])
-  const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]
-  const mask: GeoJSON.Feature = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [world, ...outers] } }
-  map.addSource('lumban', { type: 'geojson', data: fc })
-  map.addSource('lumban-mask', { type: 'geojson', data: mask })
-  map.addLayer({ id: 'lumban-mask', type: 'fill', source: 'lumban-mask', paint: { 'fill-color': '#0B2A5B', 'fill-opacity': 0.28 } })
-  map.addLayer({ id: 'lumban-brgy', type: 'line', source: 'lumban', filter: ['==', ['get', 'kind'], 'barangay'],
-    paint: { 'line-color': '#CFE0FF', 'line-width': 1, 'line-opacity': 0.85, 'line-dasharray': [2, 2] } })
-  map.addLayer({ id: 'lumban-edge', type: 'line', source: 'lumban', filter: ['==', ['get', 'kind'], 'municipality'],
-    paint: { 'line-color': '#FFFFFF', 'line-width': 3 } })
-}
+/** One entry per office in the hero strip, with its first listed number. Every number is on the Government page. */
+const heroHotlines = hotlines.map((h) => ({
+  name: HOTLINE_LABELS[h.office] ?? h.office,
+  phones: h.phones.slice(0, 1).map((n) => ({ number: n, tel: telHref(n) })),
+}))
 
-type StyleJson = { layers: { id: string; type: string; paint?: Record<string, unknown>; layout?: Record<string, unknown> }[] } & Record<string, unknown>
-
-/**
- * Recolour the OpenFreeMap style to the site's blue before the map is created, and drop
- * the layers we hide anyway. Doing this on the style JSON (instead of after load) saves a
- * full repaint and stops the map downloading and drawing layers nobody sees.
- */
-function blueStyle(style: StyleJson): StyleJson {
-  const LAND = '#1D4FC9', WATER = '#DCE8FA'
-  const layers = style.layers.filter((l) => {
-    const water = /water|ocean|lake|river/.test(l.id)
-    if (l.type === 'fill-extrusion') return false
-    if (l.type === 'fill' && !water && !/building/.test(l.id)) return false
-    if (l.type === 'line' && !water && !/boundary|admin/.test(l.id) && /casing/.test(l.id)) return false
-    if (l.type === 'symbol' && /poi/.test(l.id)) return false
-    return true
-  }).map((l) => {
-    const water = /water|ocean|lake|river/.test(l.id)
-    const paint = { ...(l.paint ?? {}) }
-    if (l.type === 'background') paint['background-color'] = LAND
-    else if (l.type === 'fill') {
-      if (water) { paint['fill-color'] = WATER; paint['fill-outline-color'] = WATER }
-      else { paint['fill-color'] = 'rgba(255,255,255,0.16)'; paint['fill-outline-color'] = 'rgba(255,255,255,0.7)' }
-    } else if (l.type === 'line') {
-      paint['line-color'] = water ? WATER : /boundary|admin/.test(l.id) ? 'rgba(255,255,255,0.5)' : '#FFFFFF'
-    } else if (l.type === 'symbol') {
-      if (water) { paint['text-color'] = '#0B3F8F'; paint['text-halo-color'] = WATER }
-      else { paint['text-color'] = '#FFFFFF'; paint['text-halo-color'] = LAND; paint['text-halo-width'] = 1.4 }
-    }
-    return { ...l, paint }
-  })
-  return { ...style, layers }
-}
-
-/** Starts downloading MapLibre and the map style once; later calls reuse the same promises. */
-type MapLib = typeof maplibregl
-let mapAssets: Promise<[MapLib, StyleJson, GeoJSON.FeatureCollection]> | null = null
-function loadMapAssets() {
-  mapAssets ??= Promise.all([
-    import('maplibre-gl').then(async (m) => { await import('maplibre-gl/dist/maplibre-gl.css'); return ((m as unknown as { default?: MapLib }).default ?? m) as MapLib }),
-    fetch(MAP_STYLE_URL).then((r) => { if (!r.ok) throw new Error('style ' + r.status); return r.json() as Promise<StyleJson> }).then(blueStyle),
-    import('../../data/lumban-boundary.json').then((m) => m.default as unknown as GeoJSON.FeatureCollection),
-  ])
-  mapAssets.catch(() => { mapAssets = null })
-  return mapAssets
-}
+/** The eight resident-facing sections with the most services, in Charter order. */
+const sections = charterSections
+  .filter((g) => g.audience === 'resident')
+  .sort((a, b) => b.items.length - a.items.length || a.num - b.num)
+  .slice(0, 8)
+  .sort((a, b) => a.num - b.num)
 
 export default function Home() {
-  const rv = useReveal()
   const navigate = useNavigate()
-
-  /* Lumban in numbers: count up when 12% visible, reset when fully out of view. */
-  const [numbersIn, setNumbersIn] = useState(false)
-  const [cp, setCp] = useState(0)
-  const raf = useRef(0)
-  const counting = useRef(false)
-  /* Map: load lazily when it scrolls into view. */
-  const mapRef = useRef<maplibregl.Map | null>(null)
-  const [mapReady, setMapReady] = useState(false)
-  const [mapFailed, setMapFailed] = useState(false)
-
-  useEffect(() => {
-    const glance = document.getElementById('glance')
-    const mapEl = document.getElementById('lumbanMap')
-    let mapTimer = 0
-    let cancelled = false
-    const initMap = () => {
-      if (!mapEl || mapTimer) return
-      mapTimer = window.setTimeout(() => setMapFailed((f) => f || !mapRef.current?.loaded()), 15000)
-      // MapLibre is large, so it loads only when the map scrolls into view.
-      // MapLibre is large, so it loads only when the map is about to scroll into view (or when the browser is idle).
-      loadMapAssets().then(([ml, style, boundary]) => {
-        if (cancelled || mapRef.current) return
-        const map = new ml.Map({
-          container: mapEl, style: style as unknown as maplibregl.StyleSpecification,
-          bounds: START_VIEW, fitBoundsOptions: FIT, maxBounds: MAP_LIMIT, maxZoom: 17,
-          scrollZoom: false, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
-          fadeDuration: 0,
-        })
-        map.touchZoomRotate.disableRotation()
-        // Never zoom out much past the starting view.
-        map.once('idle', () => map.setMinZoom(Math.max(9, map.getZoom() - 1)))
-        map.on('load', () => {
-          addLumbanOutline(map, boundary)
-          clearTimeout(mapTimer); setMapReady(true); setMapFailed(false)
-        })
-        map.on('error', () => { if (!map.loaded()) setMapFailed(true) })
-        mapRef.current = map
-      }).catch(() => setMapFailed(true))
-    }
-    const countUp = () => {
-      let start: number | null = null
-      counting.current = true
-      setNumbersIn(true)
-      const step = (now: number) => {
-        if (!counting.current) return
-        if (start === null) start = now + 120
-        const p = Math.max(0, Math.min(1, (now - start) / 1400))
-        setCp(p)
-        if (p < 1) raf.current = requestAnimationFrame(step); else counting.current = false
-      }
-      raf.current = requestAnimationFrame(step)
-    }
-    const reset = () => { cancelAnimationFrame(raf.current); counting.current = false; setNumbersIn(false); setCp(0) }
-    let done = false
-    if (typeof IntersectionObserver === 'undefined') { setNumbersIn(true); setCp(1); initMap(); return }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting && en.intersectionRatio >= 0.12) { if (!counting.current && !done) { done = true; countUp() } }
-        else if (!en.isIntersecting) { done = false; reset() }
-      })
-    }, { threshold: [0, 0.12] })
-    if (glance) io.observe(glance)
-    // Start the map well before it is on screen, so it is usually ready by the time it is seen.
-    const mapIo = new IntersectionObserver((entries) => {
-      if (entries.some((en) => en.isIntersecting)) { mapIo.disconnect(); initMap() }
-    }, { rootMargin: '1200px 0px' })
-    if (mapEl) mapIo.observe(mapEl)
-    // Fetch the map code and style in the background once the page has settled.
-    const idle = (window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500)))(() => { loadMapAssets() })
-    return () => {
-      cancelled = true
-      io.disconnect(); mapIo.disconnect(); (window.cancelIdleCallback ?? clearTimeout)(idle); cancelAnimationFrame(raf.current); clearTimeout(mapTimer)
-      mapRef.current?.remove(); mapRef.current = null
-    }
-  }, [])
-
-  const ease = ez(cp / 0.75)
-  const maxPop = Math.max(...barangays.map((b) => b.population))
-  const byPop = [...barangays].sort((a, b) => b.population - a.population)
-  const shown = numbersIn || reducedMotion()
-
-  const v = {
-    rv,
-    onSearch: (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault()
-      const q = String(new FormData(e.currentTarget).get('q') ?? '').trim()
-      navigate(q ? `/services?q=${encodeURIComponent(q)}` : '/services')
-    },
-    popular: POPULAR.filter(([, id]) => serviceById(id)).map(([label, id]) => ({ label, href: `/services/${id}` })),
-    checkedShort: fmtDate(hotlines[0]?.checked_on),
-    // One entry per office in the hero strip.
-    hotlines: hotlines.map((h) => ({
-      name: HOTLINE_LABELS[h.office] ?? h.office,
-      // First listed number only; every number is still on the Government page contacts list.
-      phones: h.phones.slice(0, 1).map((n) => ({ number: n, tel: 'tel:' + n.replace(/[^\d+]/g, '') })),
-    })),
-    charterPdf: charter.document_url,
-    charterSections: charterSections
-      .filter((g) => g.audience === 'resident')
-      .sort((a, b) => b.items.length - a.items.length || a.num - b.num)
-      .slice(0, 8)
-      .sort((a, b) => a.num - b.num)
-      .map((g, i) => ({ id: g.id, num: g.num, name: g.name, count: g.items.length, pages: g.pages, delay: 80 + i * 70 })),
-    barangays: byPop.map((b, i) => {
-      const pct = Math.round((b.population / maxPop) * 100)
-      const e = ez((cp - i * 0.02) / 0.68)
-      return { name: b.name, pop: Math.round(b.population * e).toLocaleString('en-US'), pct, w: Math.round(pct * e * 10) / 10 }
-    }),
-    censusYear,
-    psaUrl: barangays[0]?.source_url,
-    popShown: Math.round(totalPopulation * ease).toLocaleString('en-US'),
-    brgyShown: Math.round(barangays.length * ease),
-    urbanCount, ruralCount,
-    riseOp: shown ? 1 : 0,
-    riseY: shown ? 0 : 16,
-    mapLoadOp: mapReady || mapFailed ? 0 : 1,
-    mapFailDisplay: mapFailed ? 'flex' : 'none',
-    mapZoomIn: () => mapRef.current?.zoomIn(),
-    mapZoomOut: () => mapRef.current?.zoomOut(),
-    mapReset: () => mapRef.current?.fitBounds(START_VIEW, { padding: FIT.padding, bearing: 0, duration: 900 }),
+  const onSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const q = String(new FormData(e.currentTarget).get('q') ?? '').trim()
+    navigate(q ? `/services?q=${encodeURIComponent(q)}` : '/services')
   }
 
   return (
-    <Layout pageBg="#FFFFFF" footerTop="#EEF4FD">
-      <Body v={v} />
-    </Layout>
-  )
-}
-
-// Markup ported from design/pages/home.dc.html
-function Body({ v }: { v: any }) {
-  return (<>
-<HomeHero popular={v.popular} hotlines={v.hotlines} checkedOn={v.checkedShort} onSearch={v.onSearch} />
+<Layout pageBg="#FFFFFF" footerTop="#EEF4FD">
+<HomeHero popular={popular} hotlines={heroHotlines} checkedOn={fmtDate(hotlines[0]?.checked_on)} onSearch={onSearch} />
 
 <section>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "88px 24px 80px", display: "flex", flexDirection: "column", gap: "36px" }}>
-<div className="reveal" data-rv="svcHead" style={{ opacity: v.rv.svcHead.o, transform: `translateY(${v.rv.svcHead.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
+<div className="reveal" data-rv="svcHead" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
 <h2 style={{ margin: "0", fontSize: "38px", fontWeight: "700", letterSpacing: "-0.025em" }}>Find a service</h2>
 <p style={{ margin: "0", fontSize: "16px", color: "#4A5A70" }}>Every service in the Lumban Citizen's Charter 2026, by Charter section, with the page to read.</p>
 </div>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", alignItems: "center" }}><a href={v.charterPdf} style={{ fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>Open full Charter</a><a href="/services" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>All services{" "}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></span>
+<span style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", alignItems: "center" }}><a href={charter.document_url} style={{ fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>Open full Charter</a><a href="/services" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>All services{" "}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></span>
 </div>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "16px" }}>
-{(v.charterSections || []).map((c: any, i_c: number) => (<Fragment key={i_c}>
-<a className="card reveal" href={`/services#${c.id}`} data-rv="svcCards" style={{ opacity: v.rv.svcCards.o, transform: `translateY(${v.rv.svcCards.y}px)`, transitionDelay: `${c.delay}ms`, display: "flex", flexDirection: "column", gap: "14px", padding: "24px", border: "1px solid #E3E9F2", borderRadius: "12px", textDecoration: "none", color: "#0F1B2D" }}>
+{sections.map((c, i) => (
+<a key={c.id} className="card reveal" href={`/services#${c.id}`} data-rv="svcCards" style={{ '--delay': `${80 + i * 70}ms`, display: "flex", flexDirection: "column", gap: "14px", padding: "24px", border: "1px solid #E3E9F2", borderRadius: "12px", textDecoration: "none", color: "#0F1B2D" }}>
 <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><span style={{ width: "44px", height: "44px", borderRadius: "10px", background: "#EEF4FD", color: "#0B4FB3", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "15px", fontWeight: "800" }}>{c.num}</span><svg className="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B4FB3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
 <span style={{ fontSize: "18px", fontWeight: "700", lineHeight: "1.3" }}>{c.name}</span>
-<span style={{ fontSize: "14px", color: "#4A5A70" }}>{c.count}{" services · Charter pages "}{c.pages}</span>
+<span style={{ fontSize: "14px", color: "#4A5A70" }}>{c.items.length}{" services · Charter pages "}{c.pages}</span>
 </a>
-</Fragment>))}
+))}
 </div>
 </div>
 </section>
 
-<section id="glance" style={{ borderTop: "1px solid #E3E9F2" }}>
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "88px 24px 80px", display: "flex", flexDirection: "column", gap: "32px" }}>
-<div className="reveal" data-rv="glHead" style={{ opacity: v.rv.glHead.o, transform: `translateY(${v.rv.glHead.y}px)`, transitionDelay: "0ms", display: "flex", flexDirection: "column", gap: "12px" }}>
-<h2 style={{ margin: "0", fontSize: "38px", fontWeight: "700", letterSpacing: "-0.025em" }}>Lumban in numbers</h2>
-</div>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px" }}>
-<div className="rise" style={{ opacity: v.riseOp, transform: `translateY(${v.riseY}px)`, transitionDelay: "0ms", padding: "22px", borderRadius: "12px", background: "#0B3F8F", color: "#FFFFFF", display: "flex", flexDirection: "column", gap: "4px" }}><span style={{ fontSize: "13px", color: "#DCE6F5" }}>Population</span><span style={{ fontSize: "40px", fontWeight: "700", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{v.popShown}</span><span style={{ fontSize: "12px", color: "#DCE6F5" }}>{v.censusYear}{" Census · PSA"}</span></div>
-<div className="rise" style={{ opacity: v.riseOp, transform: `translateY(${v.riseY}px)`, transitionDelay: "110ms", padding: "22px", borderRadius: "12px", background: "#EEF4FD", display: "flex", flexDirection: "column", gap: "4px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>Barangays</span><span style={{ fontSize: "40px", fontWeight: "700", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#0B3F8F" }}>{v.brgyShown}</span><span style={{ fontSize: "12px", color: "#4A5A70" }}>PSGC listing</span></div>
-<div className="rise" style={{ opacity: v.riseOp, transform: `translateY(${v.riseY}px)`, transitionDelay: "220ms", padding: "22px", borderRadius: "12px", background: "#EEF4FD", display: "flex", flexDirection: "column", gap: "4px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>Urban barangays</span><span style={{ fontSize: "40px", fontWeight: "700", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#0B3F8F" }}>{v.urbanCount}</span><span style={{ fontSize: "12px", color: "#4A5A70" }}>PSA classification</span></div>
-<div className="rise" style={{ opacity: v.riseOp, transform: `translateY(${v.riseY}px)`, transitionDelay: "330ms", padding: "22px", borderRadius: "12px", background: "#EEF4FD", display: "flex", flexDirection: "column", gap: "4px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>Rural barangays</span><span style={{ fontSize: "40px", fontWeight: "700", letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: "#0B3F8F" }}>{v.ruralCount}</span><span style={{ fontSize: "12px", color: "#4A5A70" }}>PSA classification</span></div>
-</div>
-<div className="rise" style={{ opacity: v.riseOp, transform: `translateY(${v.riseY}px)`, transitionDelay: "440ms", border: "1px solid #E3E9F2", borderRadius: "14px", padding: "28px", display: "flex", flexDirection: "column", gap: "20px" }}>
-<div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 24px", alignItems: "baseline" }}>
-<h3 style={{ margin: "0", fontSize: "18px", fontWeight: "700" }}>Population by barangay</h3>
-<span style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "baseline" }}><span style={{ fontSize: "12px", color: "#4A5A70" }}>{v.censusYear}{" census · PSA"}</span><a href={v.psaUrl} style={{ fontSize: "13px", fontWeight: "700", textDecoration: "none" }}>View PSA source</a></span>
-</div>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: "12px 56px" }}>
-{(v.barangays || []).map((b: any, i_b: number) => (<Fragment key={i_b}>
-<a href="/government#barangays" aria-label={`View barangay ${b.name}`} style={{ display: "grid", gridTemplateColumns: "170px minmax(0, 1fr) 52px", gap: "14px", alignItems: "center", fontSize: "14px", color: "#0F1B2D", textDecoration: "none" }}>
-<span style={{ fontWeight: "600", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{b.name}</span>
-<span style={{ height: "6px", borderRadius: "3px", background: "#EEF4FD", overflow: "hidden" }}><span className="bar" style={{ display: "block", height: "6px", borderRadius: "3px", background: "#0B4FB3", width: `${b.w}%` }}></span></span>
-<span style={{ textAlign: "right", color: "#4A5A70", fontVariantNumeric: "tabular-nums" }}>{b.pop}</span>
-</a>
-</Fragment>))}
-</div>
-</div>
-</div>
-</section>
-
-<section id="map" aria-labelledby="mapTitle" style={{ background: "#0A2A5E", color: "#FFFFFF" }}>
-<div style={{ maxWidth: "1200px", margin: "0 auto", padding: "88px 24px 80px", display: "flex", flexDirection: "column", gap: "28px" }}>
-<div className="reveal" data-rv="mapHead" style={{ opacity: v.rv.mapHead.o, transform: `translateY(${v.rv.mapHead.y}px)`, transitionDelay: "0ms", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px 24px" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "660px" }}>
-<h2 id="mapTitle" style={{ margin: "0", fontSize: "38px", fontWeight: "700", letterSpacing: "-0.025em" }}>Map of Lumban</h2>
-<p style={{ margin: "0", fontSize: "16px", lineHeight: "1.6", color: "#B9CCEA" }}>Sixteen barangays between the Pagsanjan River and the eastern shore of Laguna de Bay. Drag to explore, and use the buttons to zoom.</p>
-</div>
-<a href="https://www.openstreetmap.org/#map=14/14.2967/121.4597" style={{ display: "inline-flex", alignItems: "center", gap: "8px", color: "#FFFFFF", fontWeight: "700", fontSize: "15px", textDecoration: "none", padding: "10px 0" }}>Open in OpenStreetMap{" "}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-</div>
-<div className="reveal" data-rv="mapBox" style={{ opacity: v.rv.mapBox.o, transform: `translateY(${v.rv.mapBox.y}px)`, transitionDelay: "140ms", position: "relative", height: "560px", overflow: "hidden", background: "#0B4FB3", border: "1px solid rgba(255,255,255,0.16)" }}>
-<div id="lumbanMap" role="region" aria-label="Interactive map of Lumban, Laguna" style={{ position: "absolute", inset: "0" }}></div>
-<div aria-hidden="true" style={{ position: "absolute", inset: "0", display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", background: "#0B4FB3", color: "#DCE6F5", fontSize: "15px", opacity: v.mapLoadOp, transition: "opacity 700ms ease" }}>Loading the map of Lumban…</div>
-<div style={{ position: "absolute", inset: "0", display: v.mapFailDisplay, alignItems: "center", justifyContent: "center", padding: "24px", textAlign: "center", background: "#0B4FB3", color: "#FFFFFF", fontSize: "15px" }}>The map could not load here.{" "}<a href="https://www.openstreetmap.org/#map=14/14.2967/121.4597" style={{ color: "#FFFFFF", fontWeight: "700" }}>Open Lumban on OpenStreetMap</a></div>
-<div role="group" aria-label="Map controls" style={{ position: "absolute", top: "16px", right: "16px", display: "flex", background: "#FFFFFF", boxShadow: "0 6px 18px rgba(4,14,33,0.22)" }}>
-<button type="button" onClick={v.mapZoomIn} aria-label="Zoom in" className="mapbtn" style={{ width: "48px", height: "48px", border: "0", background: "#FFFFFF", color: "#0B4FB3", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", font: "inherit" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
-<button type="button" onClick={v.mapZoomOut} aria-label="Zoom out" className="mapbtn" style={{ borderLeft: "1px solid #E3E9F2 !important", width: "48px", height: "48px", border: "0", background: "#FFFFFF", color: "#0B4FB3", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", font: "inherit" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
-<button type="button" onClick={v.mapReset} aria-label="Reset the map view" className="mapbtn" style={{ borderLeft: "1px solid #E3E9F2 !important", width: "48px", height: "48px", border: "0", background: "#FFFFFF", color: "#0B4FB3", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", font: "inherit" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"></path><path d="M4 4v4h4"></path></svg></button>
-</div>
-</div>
-<span style={{ fontSize: "12px", color: "#B9CCEA" }}>Map data © OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · Boundaries: PSA via philippines-json-maps (MIT)</span>
-</div>
-</section>
-
-<HomeNews rv={v.rv} />
-<HomeGovernment rv={v.rv} />
-
-  </>)
+<HomeNumbers />
+<HomeMap />
+<HomeNews />
+<HomeGovernment />
+</Layout>
+  )
 }

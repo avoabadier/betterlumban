@@ -6,9 +6,10 @@ import Layout from '../components/Layout'
 import PageHero from '../components/PageHero'
 import SearchField from '../components/SearchField'
 import {
-  dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs, SNAPSHOT_CHECKED_ON,
+  dpwhProjects, fiscalReports, municipalBudget, procurementAwards, programs,
   type BudgetItem, type DpwhProject, type Program,
-} from '../lib/data'
+} from '../lib/spending'
+import { SNAPSHOT_CHECKED_ON } from '../lib/data'
 import { fmtDate, fmtPhp, fmtPhpShort, listingCase, NOT_LISTED, plural, yearOf } from '../lib/format'
 
 const LTP_URL = 'https://lovethephilippines.com/data'

@@ -2,8 +2,8 @@ import { Fragment } from 'react'
 import { useParams } from 'react-router-dom'
 import Layout from '../components/Layout'
 import NotFound from './NotFound'
-import { useReveal } from '../lib/motion'
-import { charter, charterPage, guideFor, sectionOf, serviceById, townHall, type ServiceGuide as Guide } from '../lib/data'
+import { charter, charterPage, guideFor, sectionOf, serviceById, type ServiceGuide as Guide } from '../lib/charter'
+import { townHall } from '../lib/data'
 import { fmtDate, fmtPhp, NOT_LISTED } from '../lib/format'
 
 const REPORT_URL = 'https://github.com/avoabadier/betterlumban/issues/new'
@@ -25,7 +25,6 @@ const pagesLabel = (p: number[]) =>
 
 export default function ServiceGuide() {
   const { id } = useParams()
-  const rv = useReveal()
   const s = serviceById(Number(id))
   if (!s) return <NotFound what="service" back="/services" backLabel="All services" />
   const g = sectionOf(s)
@@ -56,7 +55,7 @@ export default function ServiceGuide() {
   const time = minutes != null ? `${minutes} minutes` : NOT_LISTED
   const dark = (x: string) => (x === NOT_LISTED ? '#4A5A70' : '#0F1B2D')
   const v = {
-    rv, svc, contact, related, hasRelated: related.length > 0,
+    svc, contact, related, hasRelated: related.length > 0,
     hasGuide: !!guide, noGuide: !guide,
     charterPdf: charter.document_url,
     charterTitle: charter.title,
@@ -105,19 +104,19 @@ export default function ServiceGuide() {
 function Body({ v }: { v: any }) {
   return (<>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "32px 24px 72px", display: "flex", flexDirection: "column", gap: "28px" }}>
-<nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ opacity: v.rv.h0.o, transform: `translateY(${v.rv.h0.y}px)`, transitionDelay: "0ms", fontSize: "14px", color: "#4A5A70" }}><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/services">Services</a> <span aria-hidden="true">/</span> <a href={`/services#${v.svc.sectionId}`}>{v.svc.section}</a> <span aria-hidden="true">/</span>{" "}{v.svc.title}</nav>
-<div className="reveal" data-rv="h1" style={{ opacity: v.rv.h1.o, transform: `translateY(${v.rv.h1.y}px)`, transitionDelay: "0ms", display: "flex", flexDirection: "column", gap: "12px", maxWidth: "760px" }}>
+<nav className="reveal" aria-label="Breadcrumb" data-rv="h0" style={{ fontSize: "14px", color: "#4A5A70" }}><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/services">Services</a> <span aria-hidden="true">/</span> <a href={`/services#${v.svc.sectionId}`}>{v.svc.section}</a> <span aria-hidden="true">/</span>{" "}{v.svc.title}</nav>
+<div className="reveal" data-rv="h1" style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "760px" }}>
 <span style={{ alignSelf: "flex-start", fontSize: "13px", fontWeight: "700", letterSpacing: "0.08em", textTransform: "uppercase", color: "#0B4FB3", paddingBottom: "4px" }}>{v.eyebrow}</span>
 <h1 style={{ margin: "0", fontSize: "44px", lineHeight: "1.1", fontWeight: "700", letterSpacing: "-0.02em" }}>{v.svc.title}</h1>
 {v.hasGuide ? (<><p style={{ margin: "0", fontSize: "16px", lineHeight: "1.6", color: "#4A5A70" }}>{"Listed in the Citizen's Charter as "}<span style={{ color: "#0F1B2D", fontWeight: "600" }}>{v.svc.listedAs}</span>{"."}</p></>) : null}
 </div>
-<div className="reveal" data-rv="h2" style={{ opacity: v.rv.h2.o, transform: `translateY(${v.rv.h2.y}px)`, transitionDelay: "0ms", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
+<div className="reveal" data-rv="h2" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px" }}>
 {(v.facts || []).map((f: any, i_f: number) => (<Fragment key={i_f}>
 <div style={{ padding: "18px", borderRadius: "12px", background: "#EEF4FD", display: "flex", flexDirection: "column", gap: "6px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>{f.label}</span><span style={{ fontSize: "16px", fontWeight: "700", color: f.color }}>{f.value}</span></div>
 </Fragment>))}
 </div>
 <div style={{ display: "flex", flexWrap: "wrap", gap: "32px", alignItems: "flex-start" }}>
-<div className="reveal" data-rv="b0" style={{ opacity: v.rv.b0.o, transform: `translateY(${v.rv.b0.y}px)`, transitionDelay: "0ms", flex: "999 1 560px", minWidth: "0", display: "flex", flexDirection: "column", gap: "36px" }}>
+<div className="reveal" data-rv="b0" style={{ flex: "999 1 560px", minWidth: "0", display: "flex", flexDirection: "column", gap: "36px" }}>
 {v.hasGuide ? (<>
 <section aria-labelledby="gWho" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
 <h2 id="gWho" style={{ margin: "0", fontSize: "24px", fontWeight: "700" }}>Who can apply</h2>
@@ -173,7 +172,7 @@ function Body({ v }: { v: any }) {
 <span style={{ display: "flex", flexWrap: "wrap", gap: "4px 20px" }}><a href={v.hasGuide ? v.guide.sourceUrl : v.svc.pageUrl} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>View source</a><a href={v.reportUrl} style={{ fontSize: "14px", fontWeight: "700", textDecoration: "none" }}>Report a mistake on this page</a></span>
 </section>
 </div>
-<aside className="reveal" data-rv="b1" style={{ opacity: v.rv.b1.o, transform: `translateY(${v.rv.b1.y}px)`, transitionDelay: "140ms", flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "16px" }}>
+<aside className="reveal" data-rv="b1" style={{ '--delay': "140ms", flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "16px" }}>
 <div style={{ border: "1px solid #E3E9F2", borderRadius: "16px", padding: "22px", display: "flex", flexDirection: "column", gap: "14px" }}>
 <span style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>{v.contact.label}</span><span style={{ fontSize: "18px", fontWeight: "700" }}>{v.contact.name}</span></span>
 <span style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "15px", lineHeight: "1.5" }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B4FB3" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none", marginTop: "2px" }}><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span style={{ display: "flex", flexDirection: "column" }}><span style={{ fontSize: "13px", color: "#4A5A70" }}>Address</span>{v.contact.address}</span></span>

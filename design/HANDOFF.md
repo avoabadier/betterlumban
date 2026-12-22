@@ -124,6 +124,8 @@ The mark does not use the shield, tree or barong from the municipal seal.
 ## 4. Motion
 Everything here is switched off when `prefers-reduced-motion: reduce` is set: content just appears and nothing auto-advances. The one exception is the number count-up, which still runs because it isn't movement.
 
+> **Changed 2026-12-22:** the built site uses the browser's own scrolling and a plain CSS sticky header instead of ScrollSmoother, which caused jitter. The two bullets below are kept for reference.
+
 - **Smooth scrolling:**
   - GSAP 3.13 ScrollSmoother, with `smooth: 1.2`, `effects: true` and `smoothTouch: 0.1`.
   - Not created when reduced motion is on.
