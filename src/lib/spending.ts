@@ -3,6 +3,8 @@ import budgetJson from '../../data/municipal-budget.json'
 import fiscalJson from '../../data/fiscal-reports.json'
 import dpwhJson from '../../data/dpwh-projects.json'
 import procurementJson from '../../data/procurement-awards.json'
+import bidNoticesJson from '../../data/bid-notices.json'
+import procurementTotalsJson from '../../data/procurement-totals.json'
 import programsJson from '../../data/programs-and-funding.json'
 
 export type BudgetItem = {
@@ -25,9 +27,20 @@ export type DpwhProject = {
   official_award?: { awarded_on: string; awarded_contract_price_php: string; approved_budget_php: string; contractor: string; source_url: string }
 }
 export type ProcurementAward = {
-  title: string; procuring_entity: string; awarded_on: string; award_amount_php: string
+  title: string; procuring_entity: string; awarded_on: string; award_amount_php: string | null
   classification_as_listed: string; supplier_as_listed: string | null; record_type: string
   source_url: string; source_publisher: string; checked_on: string
+  award_notice_no?: string; philgeps_file?: string; note?: string
+}
+/** A job the municipality posted for bidding. PhilGEPS files after September 2025 give no supplier or contract amount. */
+export type BidNotice = {
+  bid_notice_no: string | null; title: string; posted_on: string; approved_budget_php: string
+  procurement_mode: string; status_in_file: string | null; philgeps_file: string; source_url: string; checked_on: string
+}
+/** PhilGEPS's own yearly count, next to how much of it has published details. */
+export type ProcurementTotal = {
+  year: number; award_notices: number; contract_amount_php: string; data_as_of: string; source_publisher: string
+  source_url: string; checked_on: string; notices_with_details: number; details_amount_php: string; note?: string
 }
 export type Program = {
   year: number; title: string; scope: string; evidence: string; municipal_record_id?: number
@@ -40,4 +53,6 @@ export const municipalBudget = budgetJson as BudgetItem[]
 export const fiscalReports = fiscalJson as FiscalReport[]
 export const dpwhProjects = dpwhJson as DpwhProject[]
 export const procurementAwards = procurementJson as ProcurementAward[]
+export const bidNotices = bidNoticesJson as BidNotice[]
+export const procurementTotals = procurementTotalsJson as ProcurementTotal[]
 export const programs = programsJson as Program[]
