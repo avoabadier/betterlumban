@@ -23,9 +23,9 @@ export const ENGLISH = lang === 'fil' ? 'en' : undefined
 
 let words: Record<string, string> = {}
 
-/** Readers of the English site never download the Filipino wording. */
-export async function loadWords() {
-  if (lang === 'fil') words = Object.assign({}, ...Object.values((await import('../../data/filipino.json', { with: { type: 'json' } })).default))
+/** Called once with data/filipino.json, before the first Filipino page shows. */
+export function setWords(pages: Record<string, Record<string, string>>) {
+  words = Object.assign({}, ...Object.values(pages))
 }
 
 export const fill = (text: string, values: Values) =>
