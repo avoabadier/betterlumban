@@ -64,7 +64,7 @@ Each opens with a navy title area: a photo under a blue gradient veil, breadcrum
 | `line-strong` | `#DCE4EF` / `#C9D6EA` | Inputs, dashed list dividers |
 | `surface` | `#F6F8FB` | Alternate section background |
 | `on-dark` | `#DCE6F5` / `#B9CCEA` | Text on navy |
-| `sun` | `#F5B700` | Logo sun only |
+| `sun` | `#F5B700` | Accent only (the logo no longer uses it) |
 | `notice` | `#FFF8E6` bg, `#F1DFAE` border, `#4A3B26` text | "Not the official website" callout |
 
 ### Type
@@ -88,15 +88,14 @@ Plus Jakarta Sans, weights 400–800 (Google Fonts).
 - **Responsive:** columns use flex-wrap and `auto-fit` grids, so they stack on narrow screens.
 
 ### Logo
-`assets/logo/betterlumban-mark.svg`, shown at 44px in the header. It's drawn from the symbols on Lumban's official seal, with no words:
-- the shield
-- sun rays behind the lumbang tree on a hill, with paler hills behind
-- a white barong with a running-stitch placket and a soft fold shadow
-- lake waves
+`assets/logo/betterlumban-mark.svg`, shown at 44px in the header and 48px in the footer (`src/components/LogoMark.tsx`):
+- a burda needle, standing as the stem of an L
+- its thread, which sweeps down and becomes the water of Lake Caliraya
+- a quarter sun with rays in groups of three, in the style of the Philippine flag and the BetterGov.ph logo
 
-Everything is blue except the yellow sun. It sits beside the text wordmark "Better" in `ink` and "Lumban" in `lake`.
+One flat colour: `deep-lake` on light backgrounds, white on dark. The "BetterLumban" wordmark beside it uses the same colour. The browser tab icon (`public/favicon.svg`) is a simplified version without the rays, white on a `deep-lake` tile.
 
-> Because the mark comes from the official seal, check with the Municipality before launch that a community site may use it.
+The mark does not use the shield, tree or barong from the municipal seal.
 
 ---
 

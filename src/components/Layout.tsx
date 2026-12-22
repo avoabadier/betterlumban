@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSmoothScroll } from '../lib/motion'
+import LogoMark from './LogoMark'
 
 type NavItem = { label: string; href: string; match: (path: string, hash: string) => boolean }
 
@@ -80,9 +81,9 @@ export default function Layout({ pageBg = '#F6F8FB', children }: { pageBg?: stri
 <header style={{ position: "sticky", top: "0", zIndex: "40", background: "#FFFFFF", borderBottom: "1px solid #E3E9F2" }}>
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "14px 24px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 32px", justifyContent: "space-between" }}>
 <a href="/" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "#0F1B2D" }}>
-<svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5 H40 V25 C40 35 33 41 24 45 C15 41 8 35 8 25 Z" fill="#0B4FB3"></path><path d="M8 5 H40 V20.5 C34 16.4 14 16.4 8 20.5 Z" fill="#EEF4FD"></path><path d="M17.6 11.8 L13.5 11.4 M18.7 8.9 L15.2 6.6 M21.0 6.8 L19.0 3.1 M24.0 6.1 L24.0 1.9 M27.0 6.8 L29.0 3.1 M29.3 8.9 L32.8 6.6 M30.4 11.8 L34.5 11.4" stroke="#F5B700" strokeWidth="1.6" strokeLinecap="round"></path><path d="M18.0 10.3 L15.9 9.6 M19.7 7.7 L18.2 6.1 M22.5 6.3 L21.9 4.2 M25.5 6.3 L26.1 4.2 M28.3 7.7 L29.8 6.1 M30.0 10.3 L32.1 9.6" stroke="#F5B700" strokeWidth="1.1" strokeLinecap="round"></path><circle cx="24" cy="12.5" r="5" fill="#F5B700"></circle><path d="M8 19 C11 16.6 15 15.8 18 16.6 C21 15.4 26 15.8 28 17 C32 15.6 37 16.4 40 18.6 V21 H8 Z" fill="#8FB0E6"></path><path d="M8 20.5 C14 16.4 34 16.4 40 20.5 V23.2 C34 19.6 14 19.6 8 23.2 Z" fill="#0B3F8F"></path><path d="M23.2 18.7 C23.6 16.6 23.6 14.6 23.4 12.6 H24.6 C24.4 14.6 24.4 16.6 24.8 18.7 Z M23.6 15 L21.6 13.4 M24.4 14.6 L26.4 13" fill="#0A2A5E" stroke="#0A2A5E" strokeWidth="0.7" strokeLinecap="round"></path><path d="M24 6.4 C26.4 6.4 27.8 7.8 27.9 9.4 C30 9.6 31 11.2 30.6 12.8 C30.2 14.4 28.6 15 27.2 14.6 C26.4 15.6 25.2 15.8 24 15.3 C22.8 15.8 21.6 15.6 20.8 14.6 C19.4 15 17.8 14.4 17.4 12.8 C17 11.2 18 9.6 20.1 9.4 C20.2 7.8 21.6 6.4 24 6.4 Z" fill="#0B4FB3"></path><path d="M27.9 9.4 C30 9.6 31 11.2 30.6 12.8 C30.2 14.4 28.6 15 27.2 14.6 C26.4 15.6 25.2 15.8 24 15.3 C25.6 14.6 27 12.6 27.9 9.4 Z" fill="#0B3F8F"></path><path d="M19.8 24.4 L24 26.2 L28.2 24.4 L32.4 26.8 L31 30.2 L29.4 29.5 V38 H18.6 V29.5 L17 30.2 L15.6 26.8 Z" fill="#FFFFFF"></path><path d="M29.4 29.5 V38 H26.6 C27.6 34.8 28 31.6 28.2 28.4 Z" fill="#0B3F8F" opacity="0.14"></path><path d="M22.4 25 L24 27 L25.6 25" stroke="#0B4FB3" strokeWidth="0.9" fill="none"></path><path d="M24 28 V36.8" stroke="#0B4FB3" strokeWidth="0.9" strokeDasharray="1.2 1.1"></path><path d="M12.6 40 q2.9 -1.7 5.8 0 t5.8 0 t5.8 0 t5.8 0 M16.8 43 q2.4 -1.4 4.8 0 t4.8 0 t4.8 0" stroke="#FFFFFF" strokeWidth="1" fill="none" strokeLinecap="round" opacity="0.7"></path><path d="M8 5 H40 V25 C40 35 33 41 24 45 C15 41 8 35 8 25 Z" fill="none" stroke="#0A2A5E" strokeWidth="2"></path></svg>
+<span style={{ color: "#0B3F8F" }}><LogoMark size={44} /></span>
 <span style={{ display: "flex", flexDirection: "column", lineHeight: "1.15" }}>
-<span style={{ fontWeight: "800", fontSize: "20px", letterSpacing: "-0.01em" }}>Better<span style={{ color: "#0B4FB3" }}>Lumban</span></span>
+<span style={{ fontWeight: "800", fontSize: "21px", letterSpacing: "-0.03em", color: "#0B3F8F" }}>BetterLumban</span>
 <span style={{ fontSize: "12px", color: "#4A5A70" }}>Lumban, Laguna · Embroidery Capital of the Philippines</span>
 </span>
 </a>
@@ -103,7 +104,10 @@ export default function Layout({ pageBg = '#F6F8FB', children }: { pageBg?: stri
 <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 24px 28px", display: "flex", flexDirection: "column", gap: "36px" }}>
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "32px" }}>
 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-<span style={{ fontWeight: "800", fontSize: "19px", color: "#FFFFFF" }}>Better<span style={{ fontWeight: "500" }}>Lumban</span></span>
+<span style={{ display: "flex", alignItems: "center", gap: "12px", color: "#FFFFFF" }}>
+<LogoMark size={48} />
+<span style={{ fontWeight: "800", fontSize: "21px", letterSpacing: "-0.03em" }}>BetterLumban</span>
+</span>
 <p style={{ margin: "0", fontSize: "13px", lineHeight: "1.7" }}>A volunteer, community-run guide. Not an official website of the Municipal Government of Lumban. If anything here differs from the town hall, follow the town hall.</p>
 </div>
 <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px" }}>
